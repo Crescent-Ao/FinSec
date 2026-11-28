@@ -10,6 +10,10 @@ FinSec connects a local financial model with source retrieval, cryptographic rul
 
 ![Overview](docs/assets/20261129/overview.svg)
 
+## Data preparation
+
+The financial stage combines 547,247 public and distilled records. Teacher demonstrations are checked through answer review, decimal recomputation and source/line validation before normalization, deduplication and problem-family splits. Historical safety data contains 17,699 normalized records, split into 15,971/939/789 training/validation/test records. The final joint branch separately prepares 2,759 safety pairs and 2,190 financial questions. Paired examples produce answer-supervision, harmful-prefix and normal-retention views; those pool sizes are not independent question counts. Protected evaluation sources are checked for overlap rather than used as training material.
+
 ## Current research branch
 
 The general Qwen3.5-9B base has approximately 9.65 billion parameters. Financial SFT uses 547,247 records. The selected FinSec branches from the safety/tool checkpoint and jointly learns supervised answers, Circuit Breakers harmful-prefix representation rerouting, and retention of normal financial representations. It shares a frozen NF4 base between trainable and frozen-reference LoRA adapters. A fixed development score selects step 843 among 18 candidates; a separate optional guard combines four-layer features with local token NLL.
@@ -27,6 +31,10 @@ The selected model answers six more questions than financial SFT. GCG uses 50 st
 
 ## Auditing and tool execution
 
+The competition implementation connects session/workspace management, one local model bridge, coordinator and expert roles, permission/budget checks, real tool services, evidence receipts and final-report validation. All roles share the same weights and delegation is limited to one level. Source retrieval tracks imports, constants and original lines; the knowledge service supplies 17 cryptographic rule types. Whole-file review submits A/B and B/A scoring requests to the same local model. The native `review_file` action supplies a path; runtime preflight scanning binds the backend review request to a source hash. Suitable cases can run isolated behavior checks before JSON and source-citation validation.
+
+![Agent components and request/response paths](docs/assets/20261129/agent_components.svg)
+
 Holding selected weights fixed on 82 held-out files, static scanning, one-shot generation, a generic tool loop, and the complete evidence pipeline achieve F1 of 75.76%, 66.67%, 59.05% and **81.90%**, respectively. The complete pipeline has TP/FP/FN=95/28/14 and flags none of 32 entirely benign files. Multilingual expansion covers 72 cases, five languages and 17 rule types, reaching 96.23% F1 with false findings reduced from 19 to four. Six cross-file projects reach 88.89% F1 and 6/9 designated cross-file hits.
 
 Holding the complete framework fixed instead, base versus selected weights score 80.67% versus 81.90% on the same 82-file panel. This is a separate comparison from changing the pipeline with fixed weights.
@@ -39,7 +47,7 @@ A genuine local session on 12 source files and 1,187 lines performs four expert 
 
 On 2,913 actual first-stage members and 2,913 frozen nonmembers, selected-model Loss AUC is 0.508855 (family-bootstrap 95% CI [0.493122, 0.524128]). Scores use reference-answer tokens only.
 
-This repository retains its stable CLI and historical replay materials. The existing ModelScope downloads are the **historical adversarial checkpoint** (including `finsec-full-nf4-v1.0.0`). The selected step-843 adapter and guard are supplied in the current competition source package. Use the model card to match hosted files to their own metrics.
+This repository retains its stable CLI and historical replay materials. The existing ModelScope downloads are the **historical adversarial checkpoint** (including `finsec-full-nf4-v1.0.0`). The selected step-843 adapter and guard are supplied in the current competition source package. The updated ModelScope card remains a pending synchronization draft; hosted downloads have not changed.
 
 ```bash
 git clone https://github.com/Crescent-Ao/FinSec.git
