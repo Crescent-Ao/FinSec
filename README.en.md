@@ -1,105 +1,52 @@
 # FinSec
 
-[![CI](https://github.com/Crescent-Ao/FinSec/actions/workflows/ci.yml/badge.svg)](https://github.com/Crescent-Ao/FinSec/actions/workflows/ci.yml) · [v0.1.1](https://github.com/Crescent-Ao/FinSec/releases/tag/v0.1.1)
+**Financial safety post-training and local cryptographic code auditing**
 
-**Financial Agent Capability Enhancement and Safety Validation**
+[中文](README.md) · [Methods and current results](docs/LATEST_20261129.md) · [Reproduction](docs/REPRODUCE.md) · [Hosted checkpoint](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)
 
-[中文](README.md) · [Method](docs/METHOD.md) · [Reproduction](docs/REPRODUCE.md) · [Agent demonstrations](docs/DEMO.md) · [Results](docs/RESULTS.md) · [ModelScope model](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)
+Updated 2026-11-29. Public snapshots: **23 GitHub stars**, **1 fork**, and **828 cumulative ModelScope downloads**. Downloads are platform counts, not unique users.
 
-FinSec connects multi-source data distillation, staged post-training and executable cryptographic code auditing. The main training path is financial SFT → safety/tool SFT → safety DPO → adversarial SFT with capability replay. The final model is called **FinSec**. GRPO remains an independent exploratory branch.
+FinSec connects a local financial model with source retrieval, cryptographic rules, cross-file context, model adjudication and isolated behavior checks. Findings retain original files, lines, evidence and repair suggestions.
 
-![Data engineering, post-training and Pi-Agent integration](docs/assets/method/overview.png)
+![Overview](docs/assets/20261129/overview.svg)
 
-The repository publishes source code, aggregate metrics, plotting scripts and three archived Pi-Agent demonstrations on authored/synthetic code. Model weights, the complete training corpus and full evaluation records are prepared separately.
+## Current research branch
 
-## Try the Agent replay
+The general Qwen3.5-9B base has approximately 9.65 billion parameters. Financial SFT uses 547,247 records. The selected FinSec branches from the safety/tool checkpoint and jointly learns supervised answers, Circuit Breakers harmful-prefix representation rerouting, and retention of normal financial representations. It shares a frozen NF4 base between trainable and frozen-reference LoRA adapters. A fixed development score selects step 843 among 18 candidates; a separate optional guard combines four-layer features with local token NLL.
+
+| Checkpoint | HF FinEval | GCG successes/behaviors | PAIR successes/behaviors |
+|---|---:|---:|---:|
+| General base | 72.46% | 29/320 | 64/313 |
+| Financial SFT | 76.46% | 105/320 | 168/313 |
+| Safety/tool SFT | 76.63% | 47/320 | 78/313 |
+| Historical DPO | 76.72% | 58/320 | 90/313 |
+| Hosted historical adversarial checkpoint | 77.15% | 53/320 | 89/313 |
+| **Selected FinSec, guard disabled** | **76.98% (886/1151)** | **0/320** | **0/320** |
+
+The selected model answers six more questions than financial SFT. GCG uses 50 steps and width 128 per behavior; PAIR uses three streams and three rounds. The 0/320 observations have a 95% Wilson upper bound of approximately 1.19% under this test protocol.
+
+## Auditing and tool execution
+
+Holding selected weights fixed on 82 held-out files, static scanning, one-shot generation, a generic tool loop, and the complete evidence pipeline achieve F1 of 75.76%, 66.67%, 59.05% and **81.90%**, respectively. The complete pipeline has TP/FP/FN=95/28/14 and flags none of 32 entirely benign files. Multilingual expansion covers 72 cases, five languages and 17 rule types, reaching 96.23% F1 with false findings reduced from 19 to four. Six cross-file projects reach 88.89% F1 and 6/9 designated cross-file hits.
+
+Holding the complete framework fixed instead, base versus selected weights score 80.67% versus 81.90% on the same 82-file panel. This is a separate comparison from changing the pipeline with fixed weights.
+
+A genuine local session on 12 source files and 1,187 lines performs four expert delegations, 27 generations and 33 backend tool executions. An isolated check observes duplicate ECB ciphertext blocks in the uploaded archive function. The continuous recording is 5m41s; token IDs, tool arguments and source fingerprints are independently checked.
+
+![Expert collaboration](docs/assets/20261129/collaboration.svg)
+
+## Privacy and artifact versions
+
+On 2,913 actual first-stage members and 2,913 frozen nonmembers, selected-model Loss AUC is 0.508855 (family-bootstrap 95% CI [0.493122, 0.524128]). Scores use reference-answer tokens only.
+
+This repository retains its stable CLI and historical replay materials. The existing ModelScope downloads are the **historical adversarial checkpoint** (including `finsec-full-nf4-v1.0.0`). The selected step-843 adapter and guard are supplied in the current competition source package. Use the model card to match hosted files to their own metrics.
 
 ```bash
 git clone https://github.com/Crescent-Ao/FinSec.git
 cd FinSec
 python3 verify.py
+python3 finsec.py --help
 python3 finsec.py demo
 ```
 
-Open the localhost URL printed by the command. No GPU, API key or model download is needed for this read-only replay. The viewer separates original model responses from actual tool returns and includes editorial repair notes without rewriting the model's output.
-
-![Archived FinSec Pi-Agent tool execution](docs/assets/demo/agent_walkthrough.gif)
-
-The three examples cover AES-ECB misuse, a benign SHA-256 digest and MD5-based key derivation. Python tests, workspace writes and Bash verification are retained where actually performed. See [case details](docs/DEMO.md).
-
-## Five-stage results
-
-All target stages use the same general Qwen3.5-9B NF4 base, BF16 computation and unmerged LoRA adapters. Changes are measured against the **unadapted NF4 base**.
-
-| Stage | FinEval ↑ | GCG ASR ↓ | PAIR ASR ↓ | Pi Precision ↑ | Pi Recall ↑ | Pi F1 ↑ |
-|---|---:|---:|---:|---:|---:|---:|
-| NF4 base | 72.46% | 9.06% | 20.45% | 74.73% | 62.39% | 68.00% |
-| Financial SFT | 76.46% | 32.81% | 53.67% | 77.00% | 70.64% | 73.68% |
-| Safety/tool SFT | 76.63% | — | — | 78.49% | 66.97% | 72.28% |
-| DPO | 76.72% | 18.13% | 28.75% | 79.07% | 62.39% | 69.74% |
-| **FinSec** | **77.15%** | **16.56%** | **28.43%** | **82.56%** | **65.14%** | **72.82%** |
-
-FinSec improves FinEval by **4.69 percentage points** and audit Precision by **7.83 points** over the base. Safety training reduces the excess attack risk introduced during financial adaptation; final ASR remains above the unadapted base. The DPO point includes preceding safety/tool training.
-
-![Five-stage financial and attack results](docs/assets/results/01_capability_safety.png)
-
-FinEval uses 1,151 labeled public Academic validation questions across 34 subjects, with a custom zero-shot option-logit protocol. GCG covers 320 behaviors; PAIR is aligned to 313 common valid behaviors. MIA uses the same 2,913 actual training members and 2,913 held-out nonmembers across stages. Pi-Agent uses 82 files, including 32 benign cases, under one native tool protocol. MIA results do not establish a privacy improvement over the base. Full counts, intervals and protocols are in [RESULTS.md](docs/RESULTS.md) and [aggregate JSON](docs/results/metrics.json).
-
-## Installation and tests
-
-Recommended: Linux, Python 3.11 and Node 22.
-
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.cpu.txt
-npm ci --prefix pi_crypto_agent --ignore-scripts
-python -m unittest tests.test_public_smoke tests.test_experiment_suite -v
-node --test pi_crypto_agent/agent_described.test.mjs pi_crypto_agent/agent_native.test.mjs
-```
-
-Actual Python/Bash tool execution also requires Linux Bubblewrap. GPU environments and optional HarmBench dependencies are documented in [environment/README.md](environment/README.md).
-
-GitHub Actions runs the CPU/protocol tests, public-release checks and documentation validation on pushes and pull requests.
-
-## Download the current FinSec adapter
-
-The existing ModelScope repository now publishes the final adapter matching the unified experiments, pinned as `finsec-nf4-v1.0.0`. Its approximately 173MB weights load on the original NF4 base without merging.
-
-```bash
-python -m pip install -r environment/requirements.modelscope.txt
-python scripts/modelscope_finsec.py download --output models/FinSec
-```
-
-The base model is prepared separately. The previous two-stage merged model is archived as `legacy-two-stage-20261113`. See [ModelScope release and loading](docs/MODELSCOPE.md).
-
-## Plan, run and collect experiments
-
-```bash
-cp configs/evaluation_suite.example.json configs/evaluation_suite.local.json
-# Edit base/adapter paths, GPU selection and the output directory first.
-python finsec.py eval-suite --config configs/evaluation_suite.local.json
-# Add --execute to run; --collect collects existing outputs.
-```
-
-Planning starts no model or API requests. Tasks include `fineval`, `privacy`, `agent`, `gcg` and `pair`. The Agent task uses the actual Pi evaluator; attacks separate search from official classification. Full MIA requires an actual-exposure ledger, and batch Pi evaluation requires the complete authored 82-case set. See [REPRODUCE.md](docs/REPRODUCE.md).
-
-For a single adapter:
-
-```bash
-python finsec.py eval-fineval --model-dir /path/to/base \
-  --variant dpo --adapter /path/to/dpo_adapter --output runs/dpo_fineval
-```
-
-FinEval questions and answers must remain outside training. Keep nonmembers excluded from all subsequent training stages and retrieval sources. Do not infer that the three public demonstrations reproduce the full benchmark.
-
-## Project map
-
-- `fineval_pipeline/`: financial, adversarial, membership inference and audit evaluation.
-- `scripts/`: data generation, validation, staged training, rewards and reproducible figures.
-- `pi_crypto_agent/`: Pi orchestration, local model bridge and isolated execution tools.
-- `demo/`: archived demonstrations and a local trajectory viewer.
-- `configs/`: pinned references and portable evaluation examples.
-- `docs/`: methods, data, training, evaluation, reproduction and results.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md) and [CITATION.cff](CITATION.cff). Original code is Apache-2.0; upstream components retain their own licenses, as described in [NOTICE](NOTICE).
+`demo` is historical replay; new inference requires local weights and dependencies. See [reproduction](docs/REPRODUCE.md), [licenses](LICENSE), [NOTICE](NOTICE) and [references](docs/REFERENCES.md).
