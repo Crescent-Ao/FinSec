@@ -1,6 +1,6 @@
 # ModelScope：托管文件、最新模型与模型卡更新
 
-模型页面：[aiops11/Qwen3.5-9B-FinSec](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)。页面文稿与实际权重分开维护；截至2026-11-29，本次新模型卡已准备，按安排保留待同步。
+模型页面：[aiops11/Qwen3.5-9B-FinSec](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)。页面文稿与实际权重分开维护；2026-11-29的新模型卡已同步并通过公开下载核验，本次只更新README.md，其他仓库文件保持原样。
 
 ## 当前可以下载什么
 

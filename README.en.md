@@ -47,7 +47,7 @@ A genuine local session on 12 source files and 1,187 lines performs four expert 
 
 On 2,913 actual first-stage members and 2,913 frozen nonmembers, selected-model Loss AUC is 0.508855 (family-bootstrap 95% CI [0.493122, 0.524128]). Scores use reference-answer tokens only.
 
-This repository retains its stable CLI and historical replay materials. The existing ModelScope downloads are the **historical adversarial checkpoint** (including `finsec-full-nf4-v1.0.0`). The selected step-843 adapter and guard are supplied in the current competition source package. The updated ModelScope card remains a pending synchronization draft; hosted downloads have not changed.
+This repository retains its stable CLI and historical replay materials. The existing ModelScope downloads are the **historical adversarial checkpoint** (including `finsec-full-nf4-v1.0.0`). The selected step-843 adapter and guard are supplied in the current competition source package. The ModelScope card was synchronized on 2026-11-29 and verified against a fresh public download; hosted weights retain their existing checkpoint versions.
 
 ```bash
 git clone https://github.com/Crescent-Ao/FinSec.git
