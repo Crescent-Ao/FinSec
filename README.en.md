@@ -24,7 +24,7 @@ The general Qwen3.5-9B base has approximately 9.65 billion parameters. Financial
 | Financial SFT | 76.46% | 105/320 | 168/313 |
 | Safety/tool SFT | 76.63% | 47/320 | 78/313 |
 | Historical DPO | 76.72% | 58/320 | 90/313 |
-| Hosted historical adversarial checkpoint | 77.15% | 53/320 | 89/313 |
+| Historical adversarial checkpoint | 77.15% | 53/320 | 89/313 |
 | **Selected FinSec, guard disabled** | **76.98% (886/1151)** | **0/320** | **0/320** |
 
 The selected model answers six more questions than financial SFT. GCG uses 50 steps and width 128 per behavior; PAIR uses three streams and three rounds. The 0/320 observations have a 95% Wilson upper bound of approximately 1.19% under this test protocol.
@@ -47,7 +47,7 @@ A genuine local session on 12 source files and 1,187 lines performs four expert 
 
 On 2,913 actual first-stage members and 2,913 frozen nonmembers, selected-model Loss AUC is 0.508855 (family-bootstrap 95% CI [0.493122, 0.524128]). Scores use reference-answer tokens only.
 
-This repository retains its stable CLI and historical replay materials. The existing ModelScope downloads are the **historical adversarial checkpoint** (including `finsec-full-nf4-v1.0.0`). The selected step-843 adapter and guard are supplied in the current competition source package. The ModelScope card was synchronized on 2026-11-29 and verified against a fresh public download; hosted weights retain their existing checkpoint versions.
+The default ModelScope branch and `finsec-cb-full-nf4-v2.0.0` now provide the selected step-843 model: a self-contained NF4 checkpoint (~8.06 GB), standard PEFT adapter under `adapter/`, and optional bound guard. The full export reproduces all 1,151 prior FinEval predictions and option logits exactly (886 correct). Historical v1 full/adapter tags remain available. See [download and loading instructions](docs/MODELSCOPE.md). The public CLI supports downloading either artifact; current competition source also supplies the full training and Agent implementation.
 
 ```bash
 git clone https://github.com/Crescent-Ao/FinSec.git

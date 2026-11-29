@@ -7,7 +7,7 @@
     "step": 843,
     "parent": "safety_and_tools",
     "branch": "joint_sft_cb_retain",
-    "hosted_on_modelscope": false,
+    "hosted_on_modelscope": true,
     "finance": {
       "correct": 886,
       "total": 1151,
@@ -42,7 +42,9 @@
         0.524128
       ],
       "tpr_at_1pct_fpr": 0.0089
-    }
+    },
+    "modelscope_version": "finsec-cb-full-nf4-v2.0.0",
+    "source_adapter_sha256": "4c1e6a92dc92079f800451a8bf921100c2d0cc674d50e2669d2a84fd4376b8b7"
   },
   "hosted_historical": {
     "finance": {

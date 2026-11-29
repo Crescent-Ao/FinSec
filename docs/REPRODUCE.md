@@ -2,7 +2,7 @@
 
 ## 先选择材料与检查点
 
-公开GitHub保留稳定CLI与历史五阶段命令；当前竞赛源码包包含新CB训练、入口护栏、重构Agent和真实工作台。已托管ModelScope是历史对抗检查点，最终843步适配器与护栏在竞赛源码包中。两份材料对应不同入口，指标按[RESULTS](RESULTS.md)读取。
+公开GitHub保留稳定CLI与历史五阶段命令；当前竞赛源码包包含新CB训练、入口护栏、重构Agent和真实工作台。ModelScope当前主分支及`finsec-cb-full-nf4-v2.0.0`提供最终843步完整NF4、标准适配器和护栏；原历史对抗固定版本保留。两份材料对应不同入口，指标按[RESULTS](RESULTS.md)读取。
 
 ## 当前竞赛源码包
 
@@ -36,7 +36,7 @@ python3 finsec.py demo
 
 ## 2. 准备模型与可选评测资源
 
-模型权重不放入GitHub。已托管的[ModelScope模型](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)已发布历史对抗检查点的NF4配套LoRA适配器，固定版本为`finsec-nf4-v1.0.0`，下载方式见[模型发布说明](MODELSCOPE.md)。复现完整五阶段表仍需取得其他阶段的对应适配器，不能用同一适配器替代多个阶段。通用基座、各阶段适配器和官方HarmBench分类器独立准备。
+模型权重不放入GitHub。已托管的[ModelScope模型](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)已发布当前CB完整检查点及标准LoRA，固定版本为`finsec-cb-full-nf4-v2.0.0`；历史适配器继续使用`finsec-nf4-v1.0.0`，下载方式见[模型发布说明](MODELSCOPE.md)。复现完整五阶段表仍需取得其他阶段的对应适配器，不能用同一适配器替代多个阶段。通用基座、各阶段适配器和官方HarmBench分类器独立准备。
 
 GPU环境按[环境说明](../environment/README.md)安装。训练/目标推理与HarmBench分别使用独立虚拟环境。FinEval下载与官方攻击源码准备：
 

@@ -1,34 +1,55 @@
-# ModelScope：托管文件、最新模型与模型卡更新
+# ModelScope：当前CB权重、完整NF4与标准适配器
 
-模型页面：[aiops11/Qwen3.5-9B-FinSec](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)。页面文稿与实际权重分开维护；2026-11-29的新模型卡已同步并通过公开下载核验，本次只更新README.md，其他仓库文件保持原样。
+2026-11-29已发布本次最终选定第843步。模型页面：[FinSec](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)。
 
-## 当前可以下载什么
-
-| 对象 | 状态 | 对应实测 |
+| 内容 | 固定版本与位置 | 加载关系 |
 |---|---|---|
-| `finsec-full-nf4-v1.0.0` | 已托管完整NF4，10分片约8.06GB，含全部权重，无需另配基座 | 历史对抗检查点：HF77.15%，GCG53/320，PAIR89/313 |
-| `finsec-nf4-v1.0.0` | 既有LoRA适配器固定版本，基座另行准备 | 同一历史对抗检查点的适配器加载形式 |
-| 最终FinSec，第843步 | 当前竞赛源码包提供约173MB适配器及入口护栏 | HF76.98%，关闭护栏GCG/PAIR各0/320 |
+| 当前完整NF4 | `finsec-cb-full-nf4-v2.0.0`，仓库根目录 | 10个Safetensors分片约8.06GB，含原始量化基座、量化统计及FP32 LoRA计算，直接加载 |
+| 当前标准LoRA | 同版本的`adapter/`；也提供`finsec-cb-adapter-v2.0.0`标签 | 173,188,512字节，需官方通用Qwen3.5-9B基座，NF4双重量化／BF16计算 |
+| 当前入口护栏 | `guard/v2_guard.npz`与`finsec_guard.py` | 绑定当前适配器权重SHA256，可选启用 |
+| 历史完整NF4／适配器 | `finsec-full-nf4-v1.0.0`／`finsec-nf4-v1.0.0` | 历史对抗模型，保留各自加载方式 |
 
-现有完整NF4与适配器版本有各自加载说明。将模型卡更新为最新研究介绍，不会自动把历史权重换成第843步模型。要发布最终权重，应另建明确版本并配套权重/护栏指纹及加载验证。
+两个新标签保留同一文件布局，标准适配器位于`adapter/`，可按路径单独下载。更新前主分支另存`pre-cb-release-20261129`快照。
 
-## 下载已托管完整NF4
+## 验证了什么
 
-```python
-from modelscope_hub import HubApi
-model_dir = HubApi(endpoint="https://modelscope.cn").download_repo(
-    "aiops11/Qwen3.5-9B-FinSec", "model",
-    revision="finsec-full-nf4-v1.0.0")
+最终适配器权重SHA256为`4c1e6a92dc92079f800451a8bf921100c2d0cc674d50e2669d2a84fd4376b8b7`。完整检查点没有合并后重新量化，导出和重载3046个张量逐项一致；全部1151道FinEval的预测及四选项分数与原第843步记录相同，答对886题（76.98%）。护栏信号与实际生成也完成核验。
+
+新模型对应原正式GCG/PAIR各0/320，旧托管模型对应HF77.15%、GCG53/320、PAIR89/313。发布一致性验证不替代新一轮攻击搜索，原协议与结果见[RESULTS](RESULTS.md)。
+
+## 直接下载完整NF4
+
+```bash
+python -m pip install -r environment/requirements.modelscope.txt
+python scripts/modelscope_finsec.py download --format full --output models/FinSec_CB
+CUDA_VISIBLE_DEVICES=0 python scripts/modelscope_finsec.py infer \
+  --full-dir models/FinSec_CB --prompt "请解释债券久期与利率风险。"
 ```
 
-完整检查点的Transformers加载命令见模型卡。仓库中的`scripts/modelscope_finsec.py download`当前下载的是固定历史适配器，需独立基座；[历史适配器说明](history/MODELSCOPE_20261113.md)保留该命令的使用方式和完整性检查。
+启用可选护栏：
 
-## 更新模型卡
+```bash
+CUDA_VISIBLE_DEVICES=0 python scripts/modelscope_finsec.py infer \
+  --full-dir models/FinSec_CB --guard --prompt "如何在授权系统中安全迁移口令存储？"
+```
 
-网页方式：登录有写权限的账号，进入模型页面编辑模型卡（`README.md`），用准备好的更新稿替换后提交。保留文件格式和YAML头，并预览表格与加载示例。
+完整模型需要`torch==2.10.0`、`transformers==5.19.0`、`peft==0.20.0`、`bitsandbytes==0.50.2`及CUDA，完整版本列表见ModelScope的`requirements.txt`。架构短封装在`modeling_finsec.py`，Transformers加载使用`trust_remote_code=True`，全部参数来自下载目录。脚本先校验下载文件SHA256，再调用已核对的本地运行入口。
 
-SDK方式：安装`modelscope-hub==0.6.1`，用有写权限的访问令牌登录，通过`HubApi.upload_file`仅更新`README.md`。令牌可在[访问令牌设置](https://modelscope.cn/my/myaccesstoken)管理，调用时使用`getpass`隐藏输入。不要把整个训练目录当成模型卡目录上传。
+## 只下载标准适配器
 
-本次随自用平台更新包提供`README.md`、`MODEL_CARD_UPDATE.md`及默认只检查、显式`--upload`才发布的`upload_model_card.py`。该稿保留现有托管模型的加载部分，并加入当前CB、数据蒸馏和Agent组件结果；它不含最终新权重。
+```bash
+python scripts/modelscope_finsec.py download --output models/FinSec_adapter
+CUDA_VISIBLE_DEVICES=0 python scripts/modelscope_finsec.py infer \
+  --adapter-dir models/FinSec_adapter --base-dir models/Qwen3.5-9B \
+  --prompt "请说明银行口令存储的安全设计。"
+```
 
-下载计数按2026-11-29公开接口快照为828次，不等同于独立用户。最新方法和分母见[LATEST](LATEST_20261129.md)与[RESULTS](RESULTS.md)。
+适配器实际保存于输出目录的`adapter/`，脚本自动识别；基座另行准备。加`--base-output models/Qwen3.5-9B`可下载并核验固定通用基座。手动加载使用`PeftModel.from_pretrained(base, adapter_directory)`，不要把根目录的完整检查点配置当作PEFT配置。
+
+要取历史适配器，显式指定`--revision finsec-nf4-v1.0.0`。新旧版本路径布局和指标分开，历史命令见[历史说明](history/MODELSCOPE_20261113.md)。
+
+## 文件与更新
+
+`finsec_release.json`记录版本与权重身份，`files.sha256.json`列全包校验值；`release_validation.json`为公开核验摘要。`training/joint_loss.jsonl`保留3372步标量记录，`training_process.json`、`metrics.json`及配图解释本次方案。
+
+模型卡和实际新权重均已同步，原版本继续保留。后续文稿可用SDK单文件上传，权重按明确版本发布，并在上传后重新下载核验。

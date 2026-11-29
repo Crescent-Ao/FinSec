@@ -34,7 +34,8 @@ def main():
         assert math.isclose(agent['recall'], agent['TP'] / (agent['TP'] + agent['FN']))
     current = json.loads((ROOT / 'docs/results/latest_metrics_20261129.json').read_text())
     selected = current['selected']
-    assert selected['step'] == 843 and not selected['hosted_on_modelscope']
+    assert selected['step'] == 843 and selected['hosted_on_modelscope']
+    assert selected['modelscope_version'] == 'finsec-cb-full-nf4-v2.0.0'
     finance = selected['finance']
     assert math.isclose(finance['accuracy'], finance['correct'] / finance['total'])
     assert percent(finance['accuracy']) in english
