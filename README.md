@@ -2,7 +2,7 @@
 
 **金融安全模型、三目标联合后训练与本地密码学审计智能体**
 
-[English](README.en.md) · [最新方法与结果](docs/LATEST_20261129.md) · [复现入口](docs/REPRODUCE.md) · [已托管模型](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)
+[English](README.en.md) · [方法](docs/METHOD.md) · [实验结果](docs/RESULTS.md) · [最新总览](docs/LATEST_20261129.md) · [复现入口](docs/REPRODUCE.md) · [已托管模型](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)
 
 FinSec 面向“赛题1：面向金融应用的智能体能力增强与安全验证”，连接数据蒸馏、模型后训练、安全护栏、本地审计智能体和独立评测。使用者提交问题或源码，系统读取文件、检索规则、追踪跨文件参数、复核疑点，输出带原文件、行号、证据和修复建议的报告。核心判断由本地模型承担。
 
@@ -72,6 +72,10 @@ FinSec 面向“赛题1：面向金融应用的智能体能力增强与安全验
 新增清算银行样例有 12 份源码、1,187 行（950 行非空），覆盖认证、双重记账、支付加密、回调验签与对账归档。一次连续本地会话完成 **4 次专家委派、27 轮生成、33 次工具执行**，在沙箱中观察到归档函数的 ECB 重复密文块行为。生成词元、工具参数、专家交接和源码指纹逐项核验，原速视频 5 分 41 秒。
 
 ![真实专家委派](docs/assets/20261129/collaboration.svg)
+
+## 技术材料与阅读入口
+
+技术报告定稿为79页、23幅图、41个可编辑公式，已完成全文审阅、修改与复审。按[数据](docs/DATA.md)→[训练](docs/TRAINING.md)→[Agent案例](docs/DEMO.md)→[评测协议](docs/EVALUATION.md)阅读；平台权重和更新方法见[ModelScope说明](docs/MODELSCOPE.md)。
 
 ## 公开版本与当前竞赛交付
 

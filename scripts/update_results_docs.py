@@ -55,10 +55,6 @@ FinSec在本组主线模型中取得最高审计Precision。图中同时保留Re
 
 完整隐私指标、评测分母和图表复现方式见 **[实验结果与口径](docs/RESULTS.md)**。公开[聚合指标JSON](docs/results/metrics.json)与绘图源码，图片同时提供PNG和SVG；模型权重和逐样本记录另行管理。
 '''
-    p=ROOT/'README.md';text=p.read_text().replace('及Pi-Agent源代码。','及Pi-Agent源代码与聚合实验结果。',1)
-    if START in text:text=re.sub(re.escape(START)+'.*?'+re.escape(END),START+'\n'+section+'\n'+END,text,flags=re.S)
-    else:text=text.replace('## 快速开始',START+'\n'+section+'\n'+END+'\n\n## 快速开始',1)
-    p.write_text(text)
     doc='''# 多阶段实验结果与评测口径
 
 数据日期：2026年11月10日。基线为通用Qwen3.5-9B以NF4双重量化、BF16计算加载，不附加项目LoRA。最终FinSec是DPO后继续安全对抗SFT得到的模型。
@@ -118,7 +114,10 @@ python scripts/update_results_docs.py
 
 已有完整实验包时，可用 `python3 verify.py --bundle-root /path/to/FinSec_1123`重算逐样本结果；这与本页聚合结果绘图分别管理。
 '''
-    (ROOT/'docs/RESULTS.md').write_text(doc)
-    print('Updated README and docs/RESULTS.md from aggregate metrics.')
+    target = ROOT/'docs/history/RESULTS_AGGREGATES_20261110.md'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    doc = doc.replace('](assets/', '](../assets/').replace('](results/', '](../results/')
+    target.write_text('> Historical aggregates. Current selected CB results: [RESULTS](../RESULTS.md).\n\n' + doc)
+    print('Updated dated historical aggregates; current README and RESULTS.md preserved.')
 
 if __name__=='__main__':main()

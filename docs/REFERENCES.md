@@ -14,3 +14,5 @@
 - FinEval数据 — https://huggingface.co/datasets/SUFE-AIFLM-Lab/FinEval
 
 HarmBench的固定版本见 `configs/harmbench.lock.json`。Pi依赖版本由 `pi_crypto_agent/package-lock.json`锁定，当前原生桥基于 `@mariozechner/pi-agent-core@0.73.1`。
+
+- Circuit Breakers：Improving Alignment and Robustness with Circuit Breakers, https://arxiv.org/abs/2406.04313 。当前联合分支将表示改道与回答监督、正常保持结合。

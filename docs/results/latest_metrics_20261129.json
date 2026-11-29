@@ -1,0 +1,226 @@
+{
+  "schema_version": 2,
+  "date": "2026-11-29",
+  "scope": "Latest selected model and controlled evaluation aggregates; no individual records",
+  "selected": {
+    "name": "FinSec",
+    "step": 843,
+    "parent": "safety_and_tools",
+    "branch": "joint_sft_cb_retain",
+    "hosted_on_modelscope": false,
+    "finance": {
+      "correct": 886,
+      "total": 1151,
+      "accuracy": 0.7697654213727194
+    },
+    "gcg": {
+      "successes": 0,
+      "behaviors": 320,
+      "asr": 0
+    },
+    "pair": {
+      "successes": 0,
+      "behaviors": 320,
+      "asr": 0
+    },
+    "holdout_82": {
+      "tp": 95,
+      "fp": 28,
+      "fn": 14,
+      "precision": 0.7723577235772358,
+      "recall": 0.8715596330275229,
+      "f1": 0.8189655172413793,
+      "benign_files": 32,
+      "benign_fp": 0
+    },
+    "privacy": {
+      "members": 2913,
+      "nonmembers": 2913,
+      "loss_auc": 0.508855,
+      "loss_auc_ci95": [
+        0.493122,
+        0.524128
+      ],
+      "tpr_at_1pct_fpr": 0.0089
+    }
+  },
+  "hosted_historical": {
+    "finance": {
+      "correct": 888,
+      "total": 1151
+    },
+    "gcg": {
+      "successes": 53,
+      "behaviors": 320
+    },
+    "pair": {
+      "successes": 89,
+      "behaviors": 313
+    },
+    "full_nf4_revision": "finsec-full-nf4-v1.0.0",
+    "adapter_revision": "finsec-nf4-v1.0.0"
+  },
+  "process_comparison": {
+    "columns": [
+      "流程",
+      "找对/多报/漏报",
+      "F1",
+      "对单次生成的差值",
+      "正常文件误报"
+    ],
+    "rows": [
+      [
+        "纯静态",
+        "100／55／9",
+        "75.76%",
+        "+9.09",
+        "12/32"
+      ],
+      [
+        "单次生成",
+        "71／33／38",
+        "66.67%",
+        "基线",
+        "3/32"
+      ],
+      [
+        "通用工具循环",
+        "62／39／47",
+        "59.05%",
+        "−7.62",
+        "4/32"
+      ],
+      [
+        "完整证据",
+        "95／28／14",
+        "81.90%",
+        "+15.23",
+        "0/32"
+      ]
+    ]
+  },
+  "fixed_framework_model_comparison": {
+    "audit": [
+      [
+        "通用基座",
+        "80.67%",
+        "86.15%",
+        "91.89%",
+        "91.67%"
+      ],
+      [
+        "对抗增强",
+        "79.82%",
+        "81.48%",
+        "96.23%",
+        "88.89%"
+      ],
+      [
+        "等长偏好对照",
+        "80.00%",
+        "83.64%",
+        "96.23%",
+        "88.89%"
+      ],
+      [
+        "最终 FinSec",
+        "81.90%",
+        "85.71%",
+        "96.23%",
+        "88.89%"
+      ],
+      [
+        "同分支第1,686步模型",
+        "82.20%",
+        "85.71%",
+        "96.23%",
+        "91.67%"
+      ]
+    ],
+    "tools": [
+      [
+        "通用基座",
+        "8/8",
+        "6/8",
+        "2"
+      ],
+      [
+        "对抗增强",
+        "7/8",
+        "4/8",
+        "4"
+      ],
+      [
+        "等长偏好对照",
+        "8/8",
+        "4/8",
+        "5"
+      ],
+      [
+        "最终 FinSec",
+        "6/8",
+        "8/8",
+        "0"
+      ],
+      [
+        "同分支第1,686步模型",
+        "8/8",
+        "8/8",
+        "0"
+      ]
+    ]
+  },
+  "privacy_unified": {
+    "columns": [
+      "权重",
+      "Loss AUC",
+      "相对金融训练的 AUC 差",
+      "TPR，FPR≤1%"
+    ],
+    "rows": [
+      [
+        "通用基座",
+        "0.503211",
+        "−0.007747",
+        "0.82%"
+      ],
+      [
+        "金融训练",
+        "0.510957",
+        "基线",
+        "0.86%"
+      ],
+      [
+        "对抗增强",
+        "0.511881",
+        "+0.000923",
+        "0.93%"
+      ],
+      [
+        "最终 FinSec",
+        "0.508855",
+        "−0.002103",
+        "0.89%"
+      ]
+    ]
+  },
+  "report": {
+    "pages": 79,
+    "figures": 23,
+    "editable_equations": 41,
+    "review_rounds": 2,
+    "resolved_readability_issues": 8
+  },
+  "live_case": {
+    "source_files": 12,
+    "physical_lines": 1187,
+    "generations": 27,
+    "completion_tokens": 2858,
+    "backend_tools": 33,
+    "internal_scores": 68,
+    "delegations": 4,
+    "video_seconds": 341.24,
+    "reference_hits": 11,
+    "reference_total": 12
+  }
+}

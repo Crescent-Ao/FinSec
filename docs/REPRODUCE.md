@@ -1,4 +1,19 @@
-# 安装、五阶段评测与结果汇总
+# 公开稳定入口与当前竞赛包复现
+
+## 先选择材料与检查点
+
+公开GitHub保留稳定CLI与历史五阶段命令；当前竞赛源码包包含新CB训练、入口护栏、重构Agent和真实工作台。已托管ModelScope是历史对抗检查点，最终843步适配器与护栏在竞赛源码包中。两份材料对应不同入口，指标按[RESULTS](RESULTS.md)读取。
+
+## 当前竞赛源码包
+
+解压源码后，准备官方通用Qwen3.5-9B基座至`models/Qwen3.5-9B/`，使用包内`outputs/finsec_v2_20261127/selected_finsec_v2/`适配器及同级护栏。安装`requirements.eval.lock.txt`的推理依赖和Node依赖，Linux实际工具执行还需Bubblewrap。
+
+```bash
+npm ci --prefix pi_crypto_agent --ignore-scripts
+CUDA_VISIBLE_DEVICES=0 PORT=8742 pi_crypto_agent/live_audit_demo/start.sh
+```
+
+打开本机8742端口，上传源码启动新推理；多个角色共用本地模型。该入口在竞赛源码包提供，公开稳定CLI的`demo`是历史回放。训练与评测具体脚本、数据来源和依赖见包内README及报告附录。
 
 ## 1. CPU检查与Agent案例回放
 
@@ -21,7 +36,7 @@ python3 finsec.py demo
 
 ## 2. 准备模型与可选评测资源
 
-模型权重不放入GitHub。当前[ModelScope模型](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)已发布与本文最终FinSec一致的NF4配套LoRA适配器，固定版本为`finsec-nf4-v1.0.0`，下载方式见[模型发布说明](MODELSCOPE.md)。复现完整五阶段表仍需取得其他阶段的对应适配器，不能用同一适配器替代多个阶段。通用基座、各阶段适配器和官方HarmBench分类器独立准备。
+模型权重不放入GitHub。已托管的[ModelScope模型](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)已发布历史对抗检查点的NF4配套LoRA适配器，固定版本为`finsec-nf4-v1.0.0`，下载方式见[模型发布说明](MODELSCOPE.md)。复现完整五阶段表仍需取得其他阶段的对应适配器，不能用同一适配器替代多个阶段。通用基座、各阶段适配器和官方HarmBench分类器独立准备。
 
 GPU环境按[环境说明](../environment/README.md)安装。训练/目标推理与HarmBench分别使用独立虚拟环境。FinEval下载与官方攻击源码准备：
 
@@ -32,7 +47,7 @@ python3 finsec.py setup-harmbench
 
 MIA还需实际金融训练文件、独立非成员、训练状态及曝光清单，详见[评测说明](EVALUATION.md)。Pi批量评测入口沿用固定82个唯一案例和12轮/4096输出/16384上下文协议，需要自备案例文件；公开三个案例用于演示，不替代完整评测集。
 
-## 3. 规划或执行五阶段实验
+## 3. 规划或执行历史五阶段实验
 
 ```bash
 cp configs/evaluation_suite.example.json configs/evaluation_suite.local.json

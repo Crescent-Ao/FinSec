@@ -30,12 +30,21 @@ def main():
             item = stage[task]
             if item:
                 assert math.isclose(item['asr'], item['successes'] / item['behaviors'])
-                assert percent(item['asr']) in english
         assert math.isclose(agent['precision'], agent['TP'] / (agent['TP'] + agent['FP']))
         assert math.isclose(agent['recall'], agent['TP'] / (agent['TP'] + agent['FN']))
-        assert percent(finance['accuracy']) in english
-        for key in ('precision', 'recall', 'f1'):
-            assert percent(agent[key]) in english
+    current = json.loads((ROOT / 'docs/results/latest_metrics_20261129.json').read_text())
+    selected = current['selected']
+    assert selected['step'] == 843 and not selected['hosted_on_modelscope']
+    finance = selected['finance']
+    assert math.isclose(finance['accuracy'], finance['correct'] / finance['total'])
+    assert percent(finance['accuracy']) in english
+    audit = selected['holdout_82']
+    assert math.isclose(audit['f1'], 2 * audit['tp'] / (2 * audit['tp'] + audit['fp'] + audit['fn']))
+    assert percent(audit['f1']) in english
+    for task in ('gcg', 'pair'):
+        item = selected[task]
+        assert math.isclose(item['asr'], item['successes'] / item['behaviors'])
+    assert current['report']['figures'] == 23
     cases = json.loads((ROOT / 'demo/cases.json').read_text())
     assert len(cases) == 3
     for case in cases:

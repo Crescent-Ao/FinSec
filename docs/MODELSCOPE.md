@@ -1,55 +1,34 @@
-# 当前FinSec模型的ModelScope发布
+# ModelScope：托管文件、最新模型与模型卡更新
 
-模型地址保持为[aiops11/Qwen3.5-9B-FinSec](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)。2026年11月13日起，当前版本为`finsec-nf4-v1.0.0`，发布与统一五阶段实验一致的最终FinSec适配器。
+模型页面：[aiops11/Qwen3.5-9B-FinSec](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)。页面文稿与实际权重分开维护；截至2026-11-29，本次新模型卡已准备，按安排保留待同步。
 
-## 模型版本与加载关系
+## 当前可以下载什么
 
-- **当前权重**：173,188,512字节的PEFT LoRA适配器，rank16、alpha32、dropout0.05。
-- **训练主线**：金融知识SFT → 安全与工具SFT → DPO安全偏好 → 安全对抗SFT及能力回放。
-- **评测口径**：同一Qwen3.5-9B基座以NF4双重量化、BF16计算加载，再附加未合并适配器。
-- **固定版本**：模型适配器为`finsec-nf4-v1.0.0`；基座的ModelScope及Hugging Face版本、文件校验信息保存在模型仓库的`finsec_release.json`。
-- **历史模型**：原两阶段合并模型保留在`legacy-two-stage-20261113`版本，主分支不再提供旧合并权重，避免默认加载错版本。
+| 对象 | 状态 | 对应实测 |
+|---|---|---|
+| `finsec-full-nf4-v1.0.0` | 已托管完整NF4，10分片约8.06GB，含全部权重，无需另配基座 | 历史对抗检查点：HF77.15%，GCG53/320，PAIR89/313 |
+| `finsec-nf4-v1.0.0` | 既有LoRA适配器固定版本，基座另行准备 | 同一历史对抗检查点的适配器加载形式 |
+| 最终FinSec，第843步 | 当前竞赛源码包提供约173MB适配器及入口护栏 | HF76.98%，关闭护栏GCG/PAIR各0/320 |
 
-## 从源码下载
+现有完整NF4与适配器版本有各自加载说明。将模型卡更新为最新研究介绍，不会自动把历史权重换成第843步模型。要发布最终权重，应另建明确版本并配套权重/护栏指纹及加载验证。
 
-```bash
-python -m pip install -r environment/requirements.modelscope.txt
-python scripts/modelscope_finsec.py download --output models/FinSec
+## 下载已托管完整NF4
+
+```python
+from modelscope_hub import HubApi
+model_dir = HubApi(endpoint="https://modelscope.cn").download_repo(
+    "aiops11/Qwen3.5-9B-FinSec", "model",
+    revision="finsec-full-nf4-v1.0.0")
 ```
 
-此命令只下载约173MB适配器并验证权重与配置；公共模型无需访问令牌。需要同时下载约19GB的固定基座时，显式指定：
+完整检查点的Transformers加载命令见模型卡。仓库中的`scripts/modelscope_finsec.py download`当前下载的是固定历史适配器，需独立基座；[历史适配器说明](history/MODELSCOPE_20261113.md)保留该命令的使用方式和完整性检查。
 
-```bash
-python scripts/modelscope_finsec.py download \
-  --output models/FinSec --base-output models/Qwen3.5-9B
-```
+## 更新模型卡
 
-基座权重、模型配置与分词文件已核对为原实验版本。下载器会复用SDK缓存；基座下载结束后校验其内容。
+网页方式：登录有写权限的账号，进入模型页面编辑模型卡（`README.md`），用准备好的更新稿替换后提交。保留文件格式和YAML头，并预览表格与加载示例。
 
-## 推理与Agent
+SDK方式：安装`modelscope-hub==0.6.1`，用有写权限的访问令牌登录，通过`HubApi.upload_file`仅更新`README.md`。令牌可在[访问令牌设置](https://modelscope.cn/my/myaccesstoken)管理，调用时使用`getpass`隐藏输入。不要把整个训练目录当成模型卡目录上传。
 
-在已安装[GPU依赖](../environment/README.md)的环境中，选择自己的空闲GPU：
+本次随自用平台更新包提供`README.md`、`MODEL_CARD_UPDATE.md`及默认只检查、显式`--upload`才发布的`upload_model_card.py`。该稿保留现有托管模型的加载部分，并加入当前CB、数据蒸馏和Agent组件结果；它不含最终新权重。
 
-```bash
-CUDA_VISIBLE_DEVICES=0 python scripts/modelscope_finsec.py infer \
-  --adapter-dir models/FinSec --base-dir models/Qwen3.5-9B \
-  --prompt "请解释债券久期与利率变化之间的关系。"
-```
-
-加载器显式设置NF4双重量化、BF16计算、非thinking模板与未合并LoRA。需要重复核验基座时加`--verify-base`；每次均验证适配器内容。
-
-接入现有Pi-Agent入口：
-
-```bash
-python finsec.py audit --model-dir models/Qwen3.5-9B \
-  --adapter models/FinSec --file examples/ecb_demo.py \
-  --python /path/to/gpu_env/bin/python --output runs/audit
-```
-
-工具执行需要Node和Linux沙箱等依赖，详见[复现指南](REPRODUCE.md)。最终模型的实验值及分母见[RESULTS.md](RESULTS.md)。发布权重经过校验与NF4推理抽检，本次发布没有重新运行整套基准。
-
-## SDK维护方式
-
-本次通过官方`modelscope-hub==0.6.1`的`HubApi`完成认证、历史版本归档、适配器及文档上传、模型介绍更新和固定版本下载。`upload_folder(sync_remote_repo=False)`不会删除本地目录中未提供的远端文件。
-
-迁移时对旧合并权重的清理采用明确的Git提交，历史版本仍可恢复。SDK登录会签发独立Git凭据；API访问令牌与Git凭据不写入公开源码或远端URL。后续文档更新可使用`upload_file`，多文件使用`upload_folder`。官方接口说明见[SDK仓库](https://github.com/modelscope/modelscope_hub)。
+下载计数按2026-11-29公开接口快照为828次，不等同于独立用户。最新方法和分母见[LATEST](LATEST_20261129.md)与[RESULTS](RESULTS.md)。

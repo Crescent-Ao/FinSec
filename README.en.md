@@ -2,7 +2,7 @@
 
 **Financial safety post-training and local cryptographic code auditing**
 
-[中文](README.md) · [Methods and current results](docs/LATEST_20261129.md) · [Reproduction](docs/REPRODUCE.md) · [Hosted checkpoint](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)
+[中文](README.md) · [Methods](docs/METHOD.md) · [Results](docs/RESULTS.md) · [Current overview](docs/LATEST_20261129.md) · [Reproduction](docs/REPRODUCE.md) · [Hosted checkpoint](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)
 
 Updated 2026-11-29. Public snapshots: **23 GitHub stars**, **1 fork**, and **828 cumulative ModelScope downloads**. Downloads are platform counts, not unique users.
 
@@ -58,3 +58,5 @@ python3 finsec.py demo
 ```
 
 `demo` is historical replay; new inference requires local weights and dependencies. See [reproduction](docs/REPRODUCE.md), [licenses](LICENSE), [NOTICE](NOTICE) and [references](docs/REFERENCES.md).
+
+The finalized competition report has 79 pages, 23 figures and 41 editable equations. A full-reader review and revision loop resolved all eight recorded readability issues. Supporting pages now distinguish the selected CB model, historical runnable code and hosted checkpoints consistently.
