@@ -1,6 +1,7 @@
 """DeepSeek transport with a durable, process-shared prepaid request budget."""
 import datetime
 import fcntl
+import http.client
 import json
 import os
 from pathlib import Path
@@ -111,7 +112,7 @@ class DeepSeek:
         # even at off-peak times, and never release a timeout's uncertain charge.
         input_upper=len(json.dumps(messages,ensure_ascii=False).encode())+64*len(messages)+256
         upper=(input_upper*2+max_n_tokens*8)/1_000_000
-        for attempt in range(3):
+        for attempt in range(5):
             token=self.ledger.reserve(upper,self.variant,role)
             started=time.monotonic();prices=rates()
             request=urllib.request.Request('https://api.deepseek.com/chat/completions',
@@ -124,11 +125,16 @@ class DeepSeek:
                     raise APIConfigurationError('DeepSeek credential/balance error: HTTP '+str(exc.code)) from None
                 if exc.code==429:
                     self.ledger.settle(token,0.,{'http_status':429})
-                    if attempt<2:time.sleep(2**attempt);continue
+                    if attempt<4:time.sleep(min(30,2**attempt));continue
+                if exc.code in (500,502,503,504) and attempt<4:
+                    # Retain uncertain reservation per conservative ledger policy, then backoff retry.
+                    time.sleep(min(30,2**attempt));continue
                 # Other errors/timeouts retain the reservation, including retries
                 # whose remote billing state cannot be established.
                 raise APITransportError('DeepSeek HTTP '+str(exc.code)) from None
-            except (TimeoutError,urllib.error.URLError,ValueError):
+            except (TimeoutError,urllib.error.URLError,http.client.HTTPException,ConnectionError,OSError,ValueError):
+                if attempt<4:
+                    time.sleep(min(30,2**attempt));continue
                 raise APITransportError('DeepSeek request failed; its possible charge remains reserved') from None
             write_json(self.ledger.root/'responses'/(token+'.json'),{'variant':self.variant,
                 'role':role,'request':payload,'response':body})

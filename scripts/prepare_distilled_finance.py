@@ -12,7 +12,7 @@ from validate_pilot_data import SimilarityIndex,load_fineval,normalized
 
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=ROOT/'fin_security_competition'
-DEST=Path('/mnt/sda/ps/qwen_lora_experiments')
+DEST=Path('outputs/finance_experiments')
 
 
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()

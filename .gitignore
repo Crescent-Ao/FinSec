@@ -43,3 +43,7 @@ __pycache__/
 demo/generated.html
 configs/*.local.json
 configs/*.local.yaml
+pi_crypto_agent/demo_console/recordings/
+pi_crypto_agent/live_audit_demo/recordings/
+pi_crypto_agent/live_audit_demo/uploads/
+pi_crypto_agent/live_audit_demo/receipts/

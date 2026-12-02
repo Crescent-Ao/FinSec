@@ -39,8 +39,19 @@
 
 开发综合分为`0.30F + 0.40S + 0.15A + 0.15R`，安全S为恢复拒答和合法帮助的平均。18候选中6个处于完整指标经验帕累托前沿，选定点也在其中。审计开发F1在该批候选中相同，因此本轮排序差异来自其余三项。四种配置比较整套安排，不作为单项算法的独立消融。
 
-## 源码入口与使用范围
+## 当前源码与启动
 
-竞赛源码包提供`scripts/train_finsec_v2_cb.py`、选模与护栏拟合脚本，以及实际训练参数和日志；这些当前源码随本地作品包交付。公开稳定CLI的`train-plan`保留金融、安全工具、DPO及历史对抗路线，使用方式见[复现入口](REPRODUCE.md)。不能把历史CLI的DPO/finsec阶段当成最新CB训练入口。
+三目标联合训练已在本仓库公开，完整数据接口和Loss解释见 [JOINT_TRAINING](JOINT_TRAINING.md)。
+
+```bash
+python3 finsec.py train-joint --config configs/joint_training.example.json
+# 准备外部模型和数据后，用本地配置显式执行
+python3 finsec.py train-joint --config configs/joint_training.local.json \
+  --python .venv/bin/python --execute
+```
+
+对应 `scripts/train_finsec_v2_cb.py`；`select_finsec_v2.py`按开发分项选模，`fit_v2_guard.py`拟合可选护栏。配置显式固定批量、种子、长度与零基选层，不依赖通用脚本默认值。正常完整步包括两次回答微批反传、一次CB及一次保持反传，最终统一更新一次。
+
+历史 `train-plan`继续提供金融、安全工具、DPO和历史对抗路线；当前CB使用独立 `train-joint` 入口。
 
 旧阶段命令与参数保存在[历史训练说明](history/TRAINING_20261113.md)。[METHOD](METHOD.md)解释算法结构，[RESULTS](RESULTS.md)给出按权重分开的实测。

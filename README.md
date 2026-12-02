@@ -2,13 +2,30 @@
 
 **金融安全模型、三目标联合后训练与本地密码学审计智能体**
 
-[English](README.en.md) · [方法](docs/METHOD.md) · [实验结果](docs/RESULTS.md) · [最新总览](docs/LATEST_20261129.md) · [复现入口](docs/REPRODUCE.md) · [已托管模型](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)
+[English](README.en.md) · [方法](docs/METHOD.md) · [实验结果](docs/RESULTS.md) · [最新总览](docs/LATEST_20261129.md) · [复现入口](docs/REPRODUCE.md) · [三目标训练源码](docs/JOINT_TRAINING.md) · [已托管模型](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)
 
 FinSec 面向“赛题1：面向金融应用的智能体能力增强与安全验证”，连接数据蒸馏、模型后训练、安全护栏、本地审计智能体和独立评测。使用者提交问题或源码，系统读取文件、检索规则、追踪跨文件参数、复核疑点，输出带原文件、行号、证据和修复建议的报告。核心判断由本地模型承担。
 
-本页更新于 **2026-11-29**。GitHub **23 Star**、**1 Fork**；ModelScope 累计下载 **828 次**。计数为公开接口的时间快照，下载次数不等同于独立用户数。
+代码同步于 **2026-12-02**：数据蒸馏、三目标联合训练、开发选模、护栏、重构Agent和应用评测源码均已公开。GitHub 23 Star、1 Fork及ModelScope累计下载828次为2026-11-29快照，不代表本次实时计数。
 
 ![FinSec总体框架](docs/assets/20261129/overview.svg)
+
+## 最新代码入口
+
+```bash
+# 查看当前三目标联合训练完整参数；默认只生成计划
+python3 finsec.py train-joint --config configs/joint_training.example.json
+
+# 准备基座、父适配器及数据后，复制本地配置并显式执行
+cp configs/joint_training.example.json configs/joint_training.local.json
+python3 finsec.py train-joint --config configs/joint_training.local.json \
+  --python .venv/bin/python --gpus 0 --execute
+```
+
+- [三池数据与三项Loss](docs/JOINT_TRAINING.md)：13,483 / 3,206 / 7,023条编码材料、4次反传和1次更新、五层读出及开发选模。
+- [数据结构](data_specs/finsec_joint.md)：安全六字段、金融选项/解析、正反双序代码、助手目标与工具观察。
+- 实际实现：[`train_finsec_v2_cb.py`](scripts/train_finsec_v2_cb.py)、[`select_finsec_v2.py`](scripts/select_finsec_v2.py)、[`fit_v2_guard.py`](scripts/fit_v2_guard.py)。
+- 新推理及上传源码界面：[`pi_crypto_agent/live_audit_demo`](pi_crypto_agent/live_audit_demo/README.md)，使用本地模型真实生成、工具调用和流式词元。
 
 ## 数据怎样变成模型能力
 
@@ -42,7 +59,7 @@ FinSec 面向“赛题1：面向金融应用的智能体能力增强与安全验
 
 ## Agent 如何组织模型与工具
 
-竞赛源码包中的 Agent 由会话与授权工作区、本地模型桥、协调器与专家角色、权限预算、工具服务、证据记录和报告校验组成。协调者与金融分析、密码学审计、代码工程、安全复核角色共享同一份 FinSec 权重，最多委派一层。模型生成下一动作；执行器检查权限和额度，调用实际工具；工具观察返回会话后，模型继续分析或提交报告。
+本仓库中的 Agent 由会话与授权工作区、本地模型桥、协调器与专家角色、权限预算、工具服务、证据记录和报告校验组成。协调者与金融分析、密码学审计、代码工程、安全复核角色共享同一份 FinSec 权重，最多委派一层。模型生成下一动作；执行器检查权限和额度，调用实际工具；工具观察返回会话后，模型继续分析或提交报告。
 
 ![本地Agent组件与模型请求回流](docs/assets/20261129/agent_components.svg)
 
@@ -81,7 +98,7 @@ FinSec 面向“赛题1：面向金融应用的智能体能力增强与安全验
 
 | 材料 | 当前状态 |
 |---|---|
-| 本仓库稳定入口与历史复现 | 保留已有 CLI、训练/评测代码及历史案例回放 |
+| 本仓库当前源码与历史复现 | 已公开三目标训练、重构Agent和评测；保留历史CLI及回放 |
 | ModelScope 当前权重 | `finsec-cb-full-nf4-v2.0.0`：最终第843步完整NF4、标准适配器与可选护栏 |
 | 加载与核验 | 完整检查点约8.06GB；`adapter/`保留约173MB标准LoRA；全量1151题与原记录的预测及四选项分数一致 |
 | 技术与应用交付 | 更新的技术报告、三节作品陈述、分阶段报告及真实Agent视频 |
@@ -98,6 +115,6 @@ python3 finsec.py --help
 python3 finsec.py demo
 ```
 
-`demo` 打开历史轨迹回放。使用自己的源码执行新推理需准备基座、适配器与依赖，见[复现说明](docs/REPRODUCE.md)。评测、工具协议及公开文档测试见 `.github/workflows/ci.yml`。
+`demo` 打开历史轨迹回放。执行新推理使用已公开的 `cli_finsec_pi.mjs` 或上传源码工作台，需准备基座、适配器与依赖，见[复现说明](docs/REPRODUCE.md)。评测、工具协议及公开文档测试见 `.github/workflows/ci.yml`。
 
 原创代码采用 [Apache-2.0](LICENSE)，上游组件沿用各自许可，见 [NOTICE](NOTICE)。Circuit Breakers、QLoRA、DPO、ReAct、HarmBench等方法和基准的出处见[参考资料](docs/REFERENCES.md)。

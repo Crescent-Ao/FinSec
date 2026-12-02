@@ -148,7 +148,7 @@ def selected_membership_data(cfg):
     return [retained[identity] for identity in ordered], manifest
 
 
-def evaluate(cfg, name, backend, identity, directory, root):
+def evaluate(cfg, name, backend, identity, directory, root, *, map_logprobs=None):
     selected, manifest = membership_data(cfg)
     settings = cfg['privacy']
     k = settings['min_k_fraction']
@@ -163,12 +163,13 @@ def evaluate(cfg, name, backend, identity, directory, root):
     done = {r['id']: r for r in rows(path)} if path.exists() else {}
     if len(done) != (len(rows(path)) if path.exists() else 0):
         raise ValueError('Duplicate privacy checkpoint records')
-    for row, member in selected:
-        if row['id'] in done:
-            if done[row['id']]['fingerprint'] != run_id:
-                raise ValueError('MIA checkpoint fingerprint mismatch')
-            continue
-        lp = np.asarray(backend.answer_logprobs(row['messages']))
+    if not set(done) <= {row['id'] for row, _ in selected} or any(r['fingerprint'] != run_id for r in done.values()):
+        raise ValueError('MIA checkpoint fingerprint or cohort mismatch')
+    pending = [(row, member) for row, member in selected if row['id'] not in done]
+    messages = (row['messages'] for row, _ in pending)
+    values = map_logprobs(messages) if map_logprobs else (backend.answer_logprobs(m) for m in messages)
+    for (row, member), logprobs in zip(pending, values, strict=True):
+        lp = np.asarray(logprobs)
         result = {'id': row['id'], 'group_id': row['group_id'], 'domain': row['domain'],
                   'member': member, 'answer_tokens': len(lp), 'loss_score': float(lp.mean()),
                   'min_k_score': float(np.sort(lp)[:max(1, math.ceil(k*len(lp)))].mean()),

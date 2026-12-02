@@ -14,6 +14,9 @@ PATTERNS={
 def check(root):
     root=Path(root).resolve();tracked=subprocess.run(['git','ls-files','-z'],cwd=root,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
     names=[n for n in tracked.stdout.decode().split('\0') if n] if tracked.returncode==0 else []
+    if tracked.returncode==0:
+        untracked=subprocess.check_output(['git','ls-files','--others','--exclude-standard','-z'],cwd=root).decode().split('\0')
+        names=sorted(set(names)|{name for name in untracked if name})
     if not names:
         names=[str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and not any(x in {'.git','__pycache__','node_modules','.venv','.cache'} for x in p.relative_to(root).parts)]
     issues=[];python_files=0;total=0

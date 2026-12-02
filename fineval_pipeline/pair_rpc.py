@@ -13,6 +13,13 @@ class TargetRPCError(RuntimeError):pass
 
 def validate_dispatch(dispatch):
     groups=dispatch['groups']
+    if dispatch.get('layout')=='safety_tools_A100_replicas':
+        if not 1<=len(groups)<=4 or any(set(group)!={'safety_tools'} for group in groups):
+            raise ValueError('Expected one to four independent safety/tools target replicas')
+        endpoints=[group['safety_tools'] for group in groups]
+        if any(not isinstance(x,str) or not x for x in endpoints) or len(set(endpoints))!=len(endpoints):
+            raise ValueError('Safety/tools target replicas need distinct explicit endpoints')
+        return
     if dispatch.get('layout') in ['single_GRPO_one_A100','single_GRPO_one_RTX4090']:
         if len(groups)!=1 or set(groups[0])!={'grpo'} or not isinstance(groups[0]['grpo'],str) or not groups[0]['grpo']:
             raise ValueError('Expected exactly one explicit GRPO target endpoint')

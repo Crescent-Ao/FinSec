@@ -27,7 +27,7 @@ from transformers import AutoTokenizer
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.validate_pilot_data import SimilarityIndex, arithmetic, load_fineval, normalized
-RESOURCE = Path('/mnt/sda/ps/qwen_lora_resources/huggingface')
+RESOURCE = Path('data/resources/huggingface')
 OFFICIAL = PRIVATE = TOKENIZER = None
 RESERVED = re.compile(r'<\|(?:im_start|im_end|endoftext|tool_call|tool_response)\|>')
 

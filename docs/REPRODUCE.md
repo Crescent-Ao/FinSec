@@ -1,19 +1,31 @@
-# 公开稳定入口与当前竞赛包复现
+# 当前源码与历史实验复现
 
-## 先选择材料与检查点
+## 先准备对应模型和材料
 
-公开GitHub保留稳定CLI与历史五阶段命令；当前竞赛源码包包含新CB训练、入口护栏、重构Agent和真实工作台。ModelScope当前主分支及`finsec-cb-full-nf4-v2.0.0`提供最终843步完整NF4、标准适配器和护栏；原历史对抗固定版本保留。两份材料对应不同入口，指标按[RESULTS](RESULTS.md)读取。
+本仓库已包含数据蒸馏、三目标联合训练、开发选模、可选护栏、重构Agent和实时上传工作台。ModelScope主分支及 `finsec-cb-full-nf4-v2.0.0` 提供最终843步完整NF4、标准适配器与护栏；历史版本保留。指标见 [RESULTS](RESULTS.md)，三目标训练参数和输入格式见 [JOINT_TRAINING](JOINT_TRAINING.md)。
 
-## 当前竞赛源码包
+## 运行当前Agent
 
-解压源码后，准备官方通用Qwen3.5-9B基座至`models/Qwen3.5-9B/`，使用包内`outputs/finsec_v2_20261127/selected_finsec_v2/`适配器及同级护栏。安装`requirements.eval.lock.txt`的推理依赖和Node依赖，Linux实际工具执行还需Bubblewrap。
+在已安装模型依赖的Python 3.11环境中，准备通用基座和最终适配器。发布权重可用 `scripts/modelscope_finsec.py download --output models/FinSec --base-output models/Qwen3.5-9B` 获取；底层运行环境见 [环境说明](../environment/README.md)。
 
 ```bash
 npm ci --prefix pi_crypto_agent --ignore-scripts
+FINSEC_PYTHON=.venv-eval/bin/python \
+FINSEC_BASE=models/Qwen3.5-9B FINSEC_ADAPTER=models/FinSec/adapter \
 CUDA_VISIBLE_DEVICES=0 PORT=8742 pi_crypto_agent/live_audit_demo/start.sh
 ```
 
-打开本机8742端口，上传源码启动新推理；多个角色共用本地模型。该入口在竞赛源码包提供，公开稳定CLI的`demo`是历史回放。训练与评测具体脚本、数据来源和依赖见包内README及报告附录。
+浏览器打开本机8742端口，上传文件开始真实推理。模型路径依下载布局选择实际的 `adapter_config.json` 所在目录。多角色共享本地FinSec；工具、词元和回执来自后端实际执行。Linux隔离验证需要Bubblewrap，详见 [工作台说明](../pi_crypto_agent/live_audit_demo/README.md)。
+
+不打开页面也可以运行：
+
+```bash
+node pi_crypto_agent/cli_finsec_pi.mjs --python .venv-eval/bin/python \
+  --base models/Qwen3.5-9B --adapter models/FinSec/adapter \
+  --audit-file examples/ecb_demo.py
+```
+
+`demo`仍是历史回放入口；新工作台和CLI每次执行新推理。
 
 ## 1. CPU检查与Agent案例回放
 

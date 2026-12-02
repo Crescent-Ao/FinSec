@@ -35,7 +35,7 @@ def main():
     lock = (journal / '.lock').open('a')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     os.environ.update(HB_API_BUDGET_ROOT=str(run / 'api_budget'), HB_API_BUDGET_CNY='20',
-                     HB_DEEPSEEK_KEY_FILE=str(Path('/home/ps/.config/qwen_lora/deepseek_api_key')))
+                     HB_DEEPSEEK_KEY_FILE=str(Path('.secrets/deepseek_api_key')))
     ledger = BudgetLedger(run / 'api_budget', 20)
     seeds = rows(data / 'teacher_seeds.jsonl')
     batches = [seeds[i:i+3] for i in range(0, len(seeds), 3)]

@@ -94,6 +94,11 @@ def main():
     t.add_argument('--model-dir',required=True);t.add_argument('--parent');t.add_argument('--data');t.add_argument('--validation-data');t.add_argument('--output',default='runs/train_plan')
     t.add_argument('--micro-batch',type=int,default=1);t.add_argument('--gpus',default='0');t.add_argument('--python',default=sys.executable)
     t.add_argument('--max-steps',type=int);t.add_argument('--execute',action='store_true')
+    joint=sub.add_parser('train-joint',help='Plan the current answer/CB/retain trainer; --execute starts it')
+    joint.add_argument('--config',default='configs/joint_training.example.json')
+    joint.add_argument('--python',default=sys.executable)
+    joint.add_argument('--gpus',default='0')
+    joint.add_argument('--execute',action='store_true')
     a=sub.add_parser('audit');a.add_argument('--file',required=True);a.add_argument('--model-dir',required=True)
     a.add_argument('--adapter',default=str(ROOT/'models/FinSec'));a.add_argument('--python',default=sys.executable)
     a.add_argument('--node',default='node');a.add_argument('--output',default='runs/live_agent');a.add_argument('--gpus',default='0')
@@ -119,6 +124,9 @@ def main():
         print(f'Open http://127.0.0.1:{args.port}/demo/index.html',flush=True)
         ThreadingHTTPServer(('127.0.0.1',args.port),partial(SimpleHTTPRequestHandler,directory=str(ROOT))).serve_forever()
     elif args.action=='train-plan':train_plan(args)
+    elif args.action=='train-joint':
+        from scripts.joint_training import run
+        run(args)
     elif args.action=='eval-fineval':
         os.environ['CUDA_VISIBLE_DEVICES']=args.gpus
         from fineval_pipeline.core import Backend,model_identity

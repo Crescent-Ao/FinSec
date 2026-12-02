@@ -1,3 +1,5 @@
+from pathlib import Path
+import shlex
 import unittest
 from pi_crypto_agent.workspace_tools import workspace_tool
 
@@ -21,5 +23,6 @@ class WorkspaceToolsTests(unittest.TestCase):
         with self.assertRaises(ValueError):workspace_tool('read_file',{'path':'../../etc/passwd'},self.public)
         other={'file':'other.py','code':'pass\n'}
         self.assertEqual(workspace_tool('list_files',{},other)['files'],['audited_source.py'])
-        r=workspace_tool('run_command',{'command':'test ! -e /home/ps/qwen_lora && test ! -e /dev/nvidia0 && echo isolated'},other)
+        host_root=shlex.quote(str(Path(__file__).resolve().parents[1]))
+        r=workspace_tool('run_command',{'command':f'test ! -e {host_root} && test ! -e /dev/nvidia0 && echo isolated'},other)
         self.assertEqual(r['exit_code'],0,r)

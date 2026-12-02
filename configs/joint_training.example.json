@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "arm": "finsec_joint",
+  "base": "models/Qwen3.5-9B",
+  "parent": "models/safety_tools",
+  "data_dir": "data/finsec_joint",
+  "output": "runs/finsec_joint",
+  "training": {
+    "epochs": 2,
+    "batch_size": 8,
+    "micro_batch": 4,
+    "cb_batch": 4,
+    "lr": 0.00003,
+    "cb_weight": 3.5,
+    "retain_weight": 3.0,
+    "cb_layers": [10, 14, 18, 22, 26],
+    "max_length": 2048,
+    "max_steps": 0,
+    "seed": 42
+  },
+  "experiment_reference": {
+    "answer_pool_records": 13483,
+    "danger_pool_records": 3206,
+    "retain_pool_records": 7023,
+    "full_training_steps": 3372,
+    "development_selected_step": 843,
+    "selected_checkpoint": "checkpoint-half",
+    "reference_counts_are_not_new_measurements": true
+  }
+}

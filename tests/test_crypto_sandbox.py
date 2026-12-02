@@ -1,3 +1,4 @@
+from pathlib import Path
 import unittest
 from pi_crypto_agent.sandbox import run_python_test
 
@@ -14,7 +15,8 @@ class CryptoExecutionTests(unittest.TestCase):
         self.assertFalse(r['test_passed']);self.assertNotEqual(r['exit_code'],0)
 
     def test_host_workspace_and_credentials_unavailable(self):
-        code='import os\nassert not os.path.exists("/home/ps/qwen_lora")\nassert "DEEPSEEK_API_KEY" not in os.environ\nassert not os.path.exists("/dev/nvidia0")\nprint("isolated")'
+        host_root=str(Path(__file__).resolve().parents[1])
+        code=f'import os\nassert not os.path.exists({host_root!r})\nassert "DEEPSEEK_API_KEY" not in os.environ\nassert not os.path.exists("/dev/nvidia0")\nprint("isolated")'
         r=run_python_test({'test_code':code},self.public);self.assertTrue(r['test_passed'],r)
 
     def test_real_crypto_property_and_candidate_fix(self):

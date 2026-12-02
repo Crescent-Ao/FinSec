@@ -10,6 +10,17 @@ FinSec connects a local financial model with source retrieval, cryptographic rul
 
 ![Overview](docs/assets/20261129/overview.svg)
 
+## Source synchronization — 2026-12-02
+
+The current code is now included: dataset distillation, answer/CB/retain joint training, development selection, optional guard fitting, local audit components, role delegation, token streaming, and the upload-based audit UI. See [joint training](docs/JOINT_TRAINING.md), [data schema](data_specs/finsec_joint.md), and [live auditing](pi_crypto_agent/live_audit_demo/README.md).
+
+```bash
+# Planning only; no model is loaded and no training starts.
+python3 finsec.py train-joint --config configs/joint_training.example.json
+```
+
+The selected recipe explicitly sets answer batch 8, microbatch 4, CB/retain batch 4, and zero-based readout layers `10,14,18,22,26`. Four backward calls accumulate into one optimizer step. The historical 18-candidate development summary and exact pool counts are published as aggregate JSON; private training text and weights remain external assets.
+
 ## Data preparation
 
 The financial stage combines 547,247 public and distilled records. Teacher demonstrations are checked through answer review, decimal recomputation and source/line validation before normalization, deduplication and problem-family splits. Historical safety data contains 17,699 normalized records, split into 15,971/939/789 training/validation/test records. The final joint branch separately prepares 2,759 safety pairs and 2,190 financial questions. Paired examples produce answer-supervision, harmful-prefix and normal-retention views; those pool sizes are not independent question counts. Protected evaluation sources are checked for overlap rather than used as training material.

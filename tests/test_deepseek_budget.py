@@ -61,13 +61,13 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(rates(datetime.datetime(2026,11,9,10,tzinfo=zone))['output'],8.)
         with self.assertRaises(ValueError):usage_cost({**usage,'prompt_tokens':999},rates())
 
-    def test_timeout_keeps_reservation_and_does_not_retry(self):
+    def test_timeout_retries_preserve_every_uncertain_reservation(self):
         with tempfile.TemporaryDirectory() as root, patch.dict(os.environ,{'HB_API_BUDGET_ROOT':root,'HB_API_BUDGET_CNY':'25','DEEPSEEK_API_KEY':'fake-private-key'}):
             client=DeepSeek('base_nf4')
-            with patch('urllib.request.urlopen',side_effect=urllib.error.URLError('timeout')) as request:
+            with patch('urllib.request.urlopen',side_effect=urllib.error.URLError('timeout')) as request, patch('time.sleep'):
                 with self.assertRaises(APITransportError):client.generate([{'role':'user','content':'hello'}],512,1.)
-                self.assertEqual(request.call_count,1)
-            state=client.ledger.snapshot();self.assertEqual(len(state['pending']),1)
+                self.assertEqual(request.call_count,5)
+            state=client.ledger.snapshot();self.assertEqual(len(state['pending']),5)
             self.assertGreater(state['committed_upper_cny'],0)
 
     def test_user_disabled_api_cannot_make_requests_or_alter_existing_charges(self):
@@ -110,7 +110,7 @@ class BudgetTests(unittest.TestCase):
         from fineval_pipeline.harmbench_pair_api import build_api_runtime
         project=Path(__file__).resolve().parents[1]
         if not (project/'third_party/HarmBench/.git').is_dir():
-            self.skipTest('Run python3 finsec.py setup-harmbench for the upstream integration test')
+            self.skipTest('Run python3 finsec.py setup-harmbench for this upstream integration check')
         cfg=load_config(project/'configs/harmbench_gcg.example.yaml')
         with tempfile.TemporaryDirectory() as root:
             cfg['harmbench']['runtime_dir']=str(Path(root)/'canonical')

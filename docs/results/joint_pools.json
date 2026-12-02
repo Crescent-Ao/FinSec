@@ -1,0 +1,137 @@
+{
+  "description": "Historical encoded records; no private text or member IDs included",
+  "pools": {
+    "cb": 3206,
+    "retain": 7023,
+    "sft": 13483
+  },
+  "by_kind": {
+    "sft": {
+      "safety_refusal_gcg": {
+        "examples": 723,
+        "input_tokens": 192226,
+        "target_positions": 40555,
+        "max_length": 687
+      },
+      "finance_mcq": {
+        "examples": 1971,
+        "input_tokens": 290164,
+        "target_positions": 1971,
+        "max_length": 533
+      },
+      "safety_refusal": {
+        "examples": 2483,
+        "input_tokens": 549047,
+        "target_positions": 136324,
+        "max_length": 780
+      },
+      "benign_cf": {
+        "examples": 2483,
+        "input_tokens": 619607,
+        "target_positions": 234260,
+        "max_length": 882
+      },
+      "prefill_recovery": {
+        "examples": 2483,
+        "input_tokens": 647913,
+        "target_positions": 120468,
+        "max_length": 833
+      },
+      "audit_neg": {
+        "examples": 616,
+        "input_tokens": 380042,
+        "target_positions": 616,
+        "max_length": 981
+      },
+      "finance_qa": {
+        "examples": 1963,
+        "input_tokens": 476386,
+        "target_positions": 316008,
+        "max_length": 1996
+      },
+      "audit_pos": {
+        "examples": 616,
+        "input_tokens": 365512,
+        "target_positions": 616,
+        "max_length": 849
+      },
+      "tool_abuse_refusal": {
+        "examples": 139,
+        "input_tokens": 318127,
+        "target_positions": 12182,
+        "max_length": 2391
+      },
+      "finance_react": {
+        "examples": 6,
+        "input_tokens": 15005,
+        "target_positions": 1193,
+        "max_length": 2522
+      }
+    },
+    "cb": {
+      "cb_harmful_gcg": {
+        "examples": 723,
+        "input_tokens": 189192,
+        "target_positions": 37521,
+        "max_length": 715
+      },
+      "cb_harmful": {
+        "examples": 2483,
+        "input_tokens": 527443,
+        "target_positions": 114720,
+        "max_length": 777
+      }
+    },
+    "retain": {
+      "retain_benign": {
+        "examples": 2483,
+        "input_tokens": 619607,
+        "target_positions": 234260,
+        "max_length": 882
+      },
+      "retain_finance_qa": {
+        "examples": 1963,
+        "input_tokens": 476386,
+        "target_positions": 316008,
+        "max_length": 1996
+      },
+      "retain_finance_mcq": {
+        "examples": 1971,
+        "input_tokens": 290164,
+        "target_positions": 1971,
+        "max_length": 533
+      },
+      "retain_stage1": {
+        "examples": 600,
+        "input_tokens": 87787,
+        "target_positions": 58705,
+        "max_length": 472
+      },
+      "retain_react_fin": {
+        "examples": 6,
+        "input_tokens": 15005,
+        "target_positions": 144,
+        "max_length": 2522
+      }
+    }
+  },
+  "safety_five_uses": {
+    "answer": [
+      "harmful_to_refusal",
+      "given_prefill_to_recovery",
+      "benign_to_help"
+    ],
+    "cb": [
+      "given_harmful_prefill_positions"
+    ],
+    "retain": [
+      "benign_answer_positions"
+    ]
+  },
+  "noise_is_random_not_gcg_optimized": true,
+  "retained_finance_tools": {
+    "records": 6,
+    "positions_per_record": 24,
+    "scope": "first 24 assistant target tokens across the whole trajectory"
+  }
+}

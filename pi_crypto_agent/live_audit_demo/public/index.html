@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FinSec · 金融密码学审计实录</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div class="brand"><span class="mark">F</span><strong>FinSec</strong><span class="divider"></span><span>金融密码学审计</span></div><div class="connection"><i id="connection-dot"></i><span id="connection">连接本地模型</span><span class="pill">实时执行 · 1×</span></div></header>
+<main>
+<section class="taskbar"><div class="task"><label for="task">题目介绍与审计目标</label><textarea id="task" rows="2">请完整审查上传的金融业务模块或项目，结合实际用途与跨文件参数报告问题，并核对可验证的密码学行为。</textarea></div><div class="upload"><label class="filebutton" for="file">选择源码 / 项目文件<input type="file" id="file" accept=".py,.java,.js,.ts,.go" multiple></label><span id="filename">尚未选择文件</span><div class="actions"><button id="upload" disabled>上传文件</button><button id="run" class="primary" disabled>开始自主审计 <span>→</span></button></div></div></section>
+<section class="sessionbar"><span id="session">等待上传文件</span><div><label class="mode"><input type="checkbox" id="multi-agent"> 多智能体协作</label><span id="tokens">0 tokens</span><span id="tools-count">0 次工具调用</span><time id="elapsed">00:00.0</time><span class="state" id="state">待开始</span></div></section>
+<section id="collaboration-panel" class="collaboration-panel" hidden><div class="collaboration-head"><strong>协调者 → 专家委派 → 证据汇总</strong><span id="active-role">协调者待命</span><span id="delegation-count">0 次真实委派</span><small>同一 FinSec 本地模型 · 按角色串行执行</small></div><div id="delegations"></div></section>
+<div class="workspace">
+<section class="panel source-panel"><div class="panelhead"><h2>上传的原始文件</h2><span id="upload-state">本地预览</span></div><div class="filemeta"><select id="source-select" aria-label="查看上传项目中的文件" hidden></select><strong id="source-name">未上传</strong><span id="line-count">—</span><span id="fingerprint">选择后查看真实源码</span><span id="source-action">显示真实文件物理行号</span></div><div id="source" class="source"><p class="empty">选择文件后可查看完整源码，Agent 将从本次工作区读取。</p></div></section>
+<section class="panel model-panel"><div class="panelhead"><h2><i class="live-dot"></i> 模型实时输出</h2><span id="generation-count">等待生成</span></div><div id="stream" class="stream"><div class="empty"><strong>上传文件后开始审计</strong><p>此处直接显示本地模型本轮生成的文字和原生工具调用。</p></div></div></section>
+<section class="panel tool-panel"><div class="panelhead"><h2>工具调用与真实返回</h2><span id="score-count">0 次内部评分</span></div><div id="tools" class="tools"><div class="empty"><strong>等待 Agent 选择行动</strong><p>工具名称、参数和执行结果按实际发生顺序显示。</p></div></div></section>
+</div>
+<section id="result-panel" class="result-panel" hidden><div class="result-heading"><h2>本轮审计结果</h2><span id="result-check"></span><a id="receipt" target="_blank" rel="noopener">原始运行回执 ↗</a></div><div id="findings"></div></section>
+</main>
+<footer class="subtitle"><div><span class="sub-label">当前动作</span><span id="subtitle">先介绍题目，选择文件并上传，再交给 Agent 自主审计。</span></div><span class="sub-step" id="event-time">待执行</span></footer>
+<script type="module" src="/app.js"></script></body></html>
