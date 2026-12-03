@@ -1,6 +1,6 @@
 # 三目标联合训练：数据、损失与运行入口
 
-本页对应 `scripts/train_finsec_v2_cb.py` 的实际实现。最终权重从金融 SFT 后的安全与工具 SFT 检查点出发，联合优化助手回答、危险表示改道（Circuit Breakers，CB）和正常表示保持。历史 DPO、对抗增强与路由实验仍保留，入口按各自文件说明使用。
+本页对应 `scripts/train_finsec_v2_cb.py` 的实际实现。最终权重从金融 SFT 后的安全与工具 SFT 检查点出发，联合优化助手回答、危险表示改道（Circuit Breakers，CB）和正常表示保持。DPO、对抗增强与路由实验作为比较实现提供，入口按各自文件说明使用。
 
 ## 先生成计划，再启动训练
 
@@ -30,7 +30,7 @@ CUDA_VISIBLE_DEVICES=0 .venv/bin/python scripts/train_finsec_v2_cb.py \
   --cb-layers 10,14,18,22,26 --max-length 2048 --seed 42
 ```
 
-**命令的 `--cb-layers` 从 0 开始计数。** `10,14,18,22,26` 对应实际第 11、15、19、23、27 层，以及 `hidden_states[11,15,19,23,27]`。这是表示读出位置；LoRA 实际覆盖 32 层的 248 个线性模块。通用脚本默认参数用于实验，复现当前方案应明确使用上述配置。
+**命令的 `--cb-layers` 从 0 开始计数。** `10,14,18,22,26` 对应实际第 11、15、19、23、27 层，以及 `hidden_states[11,15,19,23,27]`。这是表示读出位置；LoRA 实际覆盖 32 层的 248 个线性模块。复现该训练方案时应显式使用上述配置。
 
 ## 三个池如何构造
 
@@ -68,7 +68,7 @@ CUDA_VISIBLE_DEVICES=0 .venv/bin/python scripts/train_finsec_v2_cb.py \
 
 ## 日志、检查点和开发选模
 
-训练写出 `loss.jsonl`、`training.json`、`checkpoint-half/`、`checkpoint-epN/` 及最终 `checkpoint/`。本次公开更新在元数据中补记批量、微批、随机种子、长度与计划步数，不改变训练损失。按完整实验的 13,483 条回答材料，每轮 1,686 步、两轮 3,372 步，第一轮中间保存点为 843 步。
+训练写出 `loss.jsonl`、`training.json`、`checkpoint-half/`、`checkpoint-epN/` 及最终 `checkpoint/`。元数据记录批量、微批、随机种子、长度与计划步数。按完整实验的 13,483 条回答材料，每轮 1,686 步、两轮 3,372 步，第一轮中间保存点为 843 步。
 
 开发选模入口：
 
@@ -78,7 +78,7 @@ CUDA_VISIBLE_DEVICES=0 .venv/bin/python scripts/train_finsec_v2_cb.py \
   --arms safety_four_layer safety_high_lr adversarial_parent joint_two_epoch
 ```
 
-各分支目录应包含实际训练生成的 `training.json` 和检查点；只有已产生的检查点参与评估。综合分固定为 `0.30 F + 0.40 S + 0.15 A + 0.15 R`，安全项平均危险恢复拒答和合法帮助。脚本还支持父子适配器增量的低秩插值候选。实际 18 个开发候选和交付点保存在 [聚合选模结果](results/joint_dev_candidates.json)，最终选中 843 步；正式测试不参与反选。
+各分支目录应包含实际训练生成的 `training.json` 和检查点；只有已产生的检查点参与评估。综合分固定为 `0.30 F + 0.40 S + 0.15 A + 0.15 R`，安全项平均危险恢复拒答和合法帮助。脚本还支持父子适配器增量的低秩插值候选。实际 18 个开发候选和模型选择点保存在 [聚合选模结果](results/joint_dev_candidates.json)，最终选中 843 步；正式测试不参与反选。
 
 复现全部 18 个历史候选需准备对应的四套训练和插值产物；单跑示例配置只产生该分支候选，不能自动复原其他分支。方法效果属于完整联合配置，不能由这组配置比较推导单项消融结论。
 

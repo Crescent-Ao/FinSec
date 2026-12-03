@@ -1,5 +1,5 @@
 # CI 配置
 
-活动工作流为 `.github/workflows/ci.yml`。`current-source-and-protocol.example.yml`是在此基础上补充三目标数据掩码、重构审计、证据回流及全部44项Node协议测试的新版配置，另安装Bubblewrap用于隔离工具验证。
+活动工作流位于 `.github/workflows/ci.yml`，用于源码检查、文档链接与指标核对、CPU协议测试和Node工具协议测试。
 
-本次推送凭据具有源码写入权限，但不具有GitHub的 `workflow` scope，因此新版先作为可审阅配置示例发布。仓库管理员可在具备工作流权限的环境中，将其复制到活动工作流。活动工作流未被本次代码更新改写；本次本地验证已实际执行新版列出的测试。
+`current-source-and-protocol.example.yml`提供扩展检查配置，覆盖三池目标掩码、审计用途判断、证据回流和全部Node测试，并安装Bubblewrap供隔离执行验证。仓库维护者可按运行环境选择所需配置；修改活动工作流需要GitHub账号或令牌具备相应工作流写入权限。

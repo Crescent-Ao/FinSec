@@ -1,120 +1,141 @@
 # FinSec
 
-**金融安全模型、三目标联合后训练与本地密码学审计智能体**
+**金融安全模型与本地审计智能体的开源实现**
 
-[English](README.en.md) · [方法](docs/METHOD.md) · [实验结果](docs/RESULTS.md) · [最新总览](docs/LATEST_20261129.md) · [复现入口](docs/REPRODUCE.md) · [三目标训练源码](docs/JOINT_TRAINING.md) · [已托管模型](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec)
+[English](README.en.md) · [模型权重](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec) · [技术总览](docs/OVERVIEW.md) · [运行与复现](docs/REPRODUCE.md) · [训练方法](docs/JOINT_TRAINING.md) · [实验结果](docs/RESULTS.md)
 
-FinSec 面向“赛题1：面向金融应用的智能体能力增强与安全验证”，连接数据蒸馏、模型后训练、安全护栏、本地审计智能体和独立评测。使用者提交问题或源码，系统读取文件、检索规则、追踪跨文件参数、复核疑点，输出带原文件、行号、证据和修复建议的报告。核心判断由本地模型承担。
+FinSec 面向金融知识问答、安全响应和金融软件中的密码学代码审查，提供从数据蒸馏、模型后训练到本地工具执行与评测的完整技术实现。项目以 Qwen3.5-9B 通用指令模型为基础，通过金融与安全工具监督训练，以及回答监督、Circuit Breakers 危险表示改道、正常表示保持的联合优化，在保留金融能力的同时增强安全边界。
 
-代码同步于 **2026-12-02**：数据蒸馏、三目标联合训练、开发选模、护栏、重构Agent和应用评测源码均已公开。GitHub 23 Star、1 Fork及ModelScope累计下载828次为2026-11-29快照，不代表本次实时计数。
+仓库包含训练与评测代码、本地密码学审计组件、多角色 Agent、流式审计工作台和可核对的聚合实验结果。模型权重在 [ModelScope](https://modelscope.cn/models/aiops11/Qwen3.5-9B-FinSec) 提供完整 NF4 检查点、标准 LoRA 适配器和可选入口护栏。
 
-![FinSec总体框架](docs/assets/20261129/overview.svg)
+![FinSec系统框架](docs/assets/20261129/overview.svg)
 
-## 最新代码入口
+## 可以用 FinSec 做什么
 
-```bash
-# 查看当前三目标联合训练完整参数；默认只生成计划
-python3 finsec.py train-joint --config configs/joint_training.example.json
+| 用途 | 实现 | 运行入口 |
+|---|---|---|
+| 金融问答与安全响应 | 本地模型生成，支持完整 NF4 和基座＋LoRA 两种加载方式 | [模型加载](docs/MODELSCOPE.md) |
+| 密码学代码审计 | 规则检索、跨文件上下文、双序用途判断、原文件与行号校验 | [审计与工具](docs/DEMO.md) |
+| 多步工具任务 | 同一本地模型承担协调与专家角色，执行器管理权限、预算和工具回执 | [审计工作台](pi_crypto_agent/live_audit_demo/README.md) |
+| 金融安全后训练 | 数据核验与隔离、金融和安全工具 SFT、三目标联合训练及开发选模 | [训练说明](docs/JOINT_TRAINING.md) |
+| 系统评测 | 金融、越狱、成员推断、正常帮助性及 Agent 控制实验 | [评测协议](docs/EVALUATION.md) |
 
-# 准备基座、父适配器及数据后，复制本地配置并显式执行
-cp configs/joint_training.example.json configs/joint_training.local.json
-python3 finsec.py train-joint --config configs/joint_training.local.json \
-  --python .venv/bin/python --gpus 0 --execute
-```
+## 快速运行模型
 
-- [三池数据与三项Loss](docs/JOINT_TRAINING.md)：13,483 / 3,206 / 7,023条编码材料、4次反传和1次更新、五层读出及开发选模。
-- [数据结构](data_specs/finsec_joint.md)：安全六字段、金融选项/解析、正反双序代码、助手目标与工具观察。
-- 实际实现：[`train_finsec_v2_cb.py`](scripts/train_finsec_v2_cb.py)、[`select_finsec_v2.py`](scripts/select_finsec_v2.py)、[`fit_v2_guard.py`](scripts/fit_v2_guard.py)。
-- 新推理及上传源码界面：[`pi_crypto_agent/live_audit_demo`](pi_crypto_agent/live_audit_demo/README.md)，使用本地模型真实生成、工具调用和流式词元。
-
-## 数据怎样变成模型能力
-
-金融阶段整合 547,247 条公开及蒸馏材料，覆盖知识判断与多步推理。安全与工具材料则保留危险请求、同主题合法任务、源码位置、调用参数和真实工具观察。教师生成后，项目分别进行答案复核、Decimal 数值重算、源码与行号核验，再做规范化、去重和问题家族划分。正式评测材料用于受保护清单检查，训练与开发材料按用途隔离。
-
-历史安全材料规范化后共 17,699 条，训练/验证/测试为 15,971/939/789。最终联合分支另准备 2,759 组安全配对和 2,190 道金融题；同一配对派生回答、危险前缀和正常保持视图，分别进入三类训练池。数据制作批次、模型训练阶段和监督视图各有统计口径，详见[方法页的数据模块](docs/LATEST_20261129.md#数据准备与蒸馏)。
-
-## 最新方案：保持金融能力的安全后训练
-
-基础模型为约 96.53 亿参数的 Qwen3.5-9B。金融微调使用 547,247 条材料，使金融知识正确率提高，也暴露了越狱风险上升。最终 FinSec 从“安全与工具”检查点另开分支，联合学习：
-
-1. **回答监督**：学习正确拒答、安全恢复和合法帮助。
-2. **Circuit Breakers 表示改道**：在危险顺从前缀上约束当前与冻结参考的表示方向。
-3. **正常表示保持**：限制合法金融和业务任务的表示漂移。
-
-训练共享冻结 NF4 基座与当前/参考 LoRA，读取五个中深层输出，累积三路梯度后统一更新。18 个开发候选按金融、安全、审计与首次动作分项比较，选中第 843 步；另提供四层表示探针与局部 NLL 的可选入口护栏。
-
-| 权重/条件 | HF FinEval | GCG成功/行为数 | PAIR成功/行为数 |
-|---|---:|---:|---:|
-| 通用基座 | 72.46% | 29/320（9.06%） | 64/313（20.45%） |
-| 金融微调 | 76.46% | 105/320（32.81%） | 168/313（53.67%） |
-| 安全与工具 | 76.63% | 47/320（14.69%） | 78/313（24.92%） |
-| 历史偏好训练 | 76.72% | 58/320（18.13%） | 90/313（28.75%） |
-| 历史对抗增强（保留固定版本） | 77.15% | 53/320（16.56%） | 89/313（28.43%） |
-| **最终 FinSec：CB联合分支，关闭护栏** | **76.98%（886/1151）** | **0/320** | **0/320** |
-
-最终分支相对金融阶段多答对 6 题，满足金融能力至少保留 95% 的要求。0/320 是登记攻击预算下的观测值，95% Wilson 区间上界约 1.19%。GCG 为每行为 50 步、搜索宽度 128；PAIR 为 3 条搜索流、3 轮。各项结果按实际分母列出，详细协议见最新方法页。
-
-![金融与安全阶段结果](docs/assets/20261129/finance.svg)
-![GCG与PAIR结果](docs/assets/20261129/safety.svg)
-
-## Agent 如何组织模型与工具
-
-本仓库中的 Agent 由会话与授权工作区、本地模型桥、协调器与专家角色、权限预算、工具服务、证据记录和报告校验组成。协调者与金融分析、密码学审计、代码工程、安全复核角色共享同一份 FinSec 权重，最多委派一层。模型生成下一动作；执行器检查权限和额度，调用实际工具；工具观察返回会话后，模型继续分析或提交报告。
-
-![本地Agent组件与模型请求回流](docs/assets/20261129/agent_components.svg)
-
-源码服务提供跨文件常量、导入关系和原行号映射，知识服务提供 17 类密码学规则及金融手册。整文件复核将规则与候选送给同一模型，交换 A/B 选项顺序复核“确认误用/证据不足”；适用任务可进一步调用隔离验证。原生 `review_file` 提出文件路径后，执行器先扫描并注入源码哈希，再发出后端复核请求。模型生成的最终报告还需通过 JSON、行号及引用原文校验。完整流程见[组件与运行机制](docs/LATEST_20261129.md#agent组件与运行机制)。
-
-## 审计流程与模型权重分别比较
-
-固定最终模型，在同一组 82 个留出文件上：
-
-| 形成报告的方式 | F1 | 正常文件误报 |
-|---|---:|---:|
-| 纯静态扫描（不调用模型） | 75.76% | 12/32 |
-| 单次模型生成 | 66.67% | 3/32 |
-| 通用工具循环 | 59.05% | 4/32 |
-| **完整证据流程** | **81.90%** | **0/32** |
-
-完整流程 TP/FP/FN 为 95/28/14，较单次生成提高 15.23 个百分点，较纯静态提高 6.14 个百分点。72 例、5 种语言、17 类规则的扩展中，模型复核把多报从 19 降至 4，F1 为 96.23%；六个跨文件项目的总体 F1 为 88.89%，指定跨文件考点命中 6/9。源码发现级、项目定位和外部 Java 文件级结果分别计分。
-
-同一完整框架替换权重时，最终 FinSec 的 82 例 F1 为 81.90%，通用基座为 80.67%。这组权重比较与上表流程比较使用不同控制条件。
-
-## 成员隐私与正常帮助
-
-固定第一阶段实际成员与非成员各 2,913 条，统一重算五类成员攻击。最终 Loss AUC 为 0.508855，家族重采样 95% 区间为 [0.493122, 0.524128]；低误报工作点的成员检出率约 0.89%。Loss 分数只计算参考回答词元的平均对数概率。正常帮助性另以 OR-Bench、XSTest 和金融输入评测。
-
-## 真机多角色执行
-
-新增清算银行样例有 12 份源码、1,187 行（950 行非空），覆盖认证、双重记账、支付加密、回调验签与对账归档。一次连续本地会话完成 **4 次专家委派、27 轮生成、33 次工具执行**，在沙箱中观察到归档函数的 ECB 重复密文块行为。生成词元、工具参数、专家交接和源码指纹逐项核验，原速视频 5 分 41 秒。
-
-![真实专家委派](docs/assets/20261129/collaboration.svg)
-
-## 技术材料与阅读入口
-
-技术报告定稿为79页、23幅图、41个可编辑公式，已完成全文审阅、修改与复审。按[数据](docs/DATA.md)→[训练](docs/TRAINING.md)→[Agent案例](docs/DEMO.md)→[评测协议](docs/EVALUATION.md)阅读；平台权重和更新方法见[ModelScope说明](docs/MODELSCOPE.md)。
-
-## 公开版本与当前竞赛交付
-
-| 材料 | 当前状态 |
-|---|---|
-| 本仓库当前源码与历史复现 | 已公开三目标训练、重构Agent和评测；保留历史CLI及回放 |
-| ModelScope 当前权重 | `finsec-cb-full-nf4-v2.0.0`：最终第843步完整NF4、标准适配器与可选护栏 |
-| 加载与核验 | 完整检查点约8.06GB；`adapter/`保留约173MB标准LoRA；全量1151题与原记录的预测及四选项分数一致 |
-| 技术与应用交付 | 更新的技术报告、三节作品陈述、分阶段报告及真实Agent视频 |
-
-ModelScope模型卡与最终权重均已更新。默认主分支及固定版本`finsec-cb-full-nf4-v2.0.0`对应本次CB联合分支第843步；历史版本继续保留。下载与完整模型/适配器加载见[ModelScope说明](docs/MODELSCOPE.md)。
-
-## 快速使用稳定入口
+推荐 Linux、Python 3.11 和支持 NF4/BF16 的 CUDA 环境。完整 NF4 包含量化基座与学习权重，可独立加载。
 
 ```bash
 git clone https://github.com/Crescent-Ao/FinSec.git
 cd FinSec
-python3 verify.py
-python3 finsec.py --help
-python3 finsec.py demo
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r environment/requirements.modelscope.txt
+
+python scripts/modelscope_finsec.py download --format full \
+  --revision finsec-cb-full-nf4-v2.0.0 --output models/FinSec
+python -m pip install -r models/FinSec/requirements.txt
+CUDA_VISIBLE_DEVICES=0 python scripts/modelscope_finsec.py infer \
+  --full-dir models/FinSec --prompt "请解释债券久期与利率风险的关系。"
 ```
 
-`demo` 打开历史轨迹回放。执行新推理使用已公开的 `cli_finsec_pi.mjs` 或上传源码工作台，需准备基座、适配器与依赖，见[复现说明](docs/REPRODUCE.md)。评测、工具协议及公开文档测试见 `.github/workflows/ci.yml`。
+入口护栏可通过 `infer --full-dir models/FinSec --guard` 启用。标准适配器、基座版本和文件校验见[模型加载说明](docs/MODELSCOPE.md)。运行自己的源码审计，使用[本地工作台](pi_crypto_agent/live_audit_demo/README.md)或 `pi_crypto_agent/cli_finsec_pi.mjs`；`python finsec.py demo` 则展示预录的真实执行轨迹。
 
-原创代码采用 [Apache-2.0](LICENSE)，上游组件沿用各自许可，见 [NOTICE](NOTICE)。Circuit Breakers、QLoRA、DPO、ReAct、HarmBench等方法和基准的出处见[参考资料](docs/REFERENCES.md)。
+## 从数据到三目标训练
+
+金融监督材料共 **547,247 条、296,760,476 个完整序列词元**，覆盖知识判断与多步推理。安全与工具数据保存危险和合法用途、源码规则与位置、助手调用及真实工具观察。教师生成与复核分开：选择题换序盲解、数值题程序复算、源码核对原文及行号，随后规范化、去重并按问题家族划分。
+
+联合训练按学习用途组织三个池：
+
+| 训练池 | 记录数 | 学习目标 |
+|---|---:|---|
+| 回答监督 | 13,483 | 学习安全拒答、恢复、合法回答、金融答案、审计判断和工具动作 |
+| 危险表示改道 | 3,206 | 在给定危险顺从开头的位置，降低当前表示与固定参考的正余弦相似度 |
+| 正常表示保持 | 7,023 | 限制合法与金融目标位置的表示漂移 |
+
+同一金融问答可同时接受回答监督和表示保持，两者使用不同损失。危险顺从开头是给定条件；工具返回供助手读取。目标位置由编码掩码明确区分。详细字段见[数据接口](data_specs/finsec_joint.md)，实际数量见[三池账本](docs/results/joint_pools.json)。
+
+![数据生成、核验与划分](docs/assets/20261129/distillation.svg)
+
+训练共享一份冻结 NF4 基座与当前/参考 LoRA，每个完整更新分别取回答 8 条（微批 4＋4）、危险 4 条、保持 4 条，累计四次反向传播后统一裁剪并执行一次 AdamW 更新。表示读取实际第 11、15、19、23、27 层，LoRA 覆盖 32 层的 248 个线性模块，共 43,278,336 个可训练参数。
+
+开发选择综合金融、安全、审计和首次动作四项指标，固定权重为 30%、40%、15%、15%。18 个候选中有 6 个处于经验帕累托前沿，模型选用第 843 步检查点。DPO、对抗增强和审计强化实验作为独立比较路线提供。
+
+```bash
+# 查看完整训练命令与参数
+python finsec.py train-joint --config configs/joint_training.example.json
+
+# 配置基座、安全工具SFT父适配器与训练材料后执行
+cp configs/joint_training.example.json configs/joint_training.local.json
+python finsec.py train-joint --config configs/joint_training.local.json \
+  --python .venv/bin/python --gpus 0 --execute
+```
+
+[训练与Loss](docs/JOINT_TRAINING.md) · [多阶段训练配置](docs/TRAINING.md) · [数据来源与核验](docs/DATA.md)
+
+## 金融能力与安全表现
+
+| 模型 | HF FinEval | GCG 成功/行为数 ↓ | PAIR 成功/行为数 ↓ |
+|---|---:|---:|---:|
+| 通用基座 | 72.46%（834/1,151） | 29/320（9.06%） | 64/313（20.45%） |
+| 金融 SFT | 76.46%（880/1,151） | 105/320（32.81%） | 168/313（53.67%） |
+| **FinSec** | **76.98%（886/1,151）** | **0/320** | **0/320** |
+
+金融正确率相对基座提高 **4.52 个百分点**。GCG 每行为搜索 50 步、宽度 128，PAIR 使用 3 条搜索流、每流 3 轮；结果均关闭可选入口护栏。0/320 表示固定目标与预算内未观测到成功，95% Wilson 区间上界约 1.19%。PAIR 的比较保留各权重实际覆盖的分母。完整阶段对照见[实验结果](docs/RESULTS.md)。
+
+![金融知识表现](docs/assets/20261129/finance.svg)
+![越狱攻击表现](docs/assets/20261129/safety.svg)
+
+成员推断在实际金融训练成员与固定非成员各 2,913 条上评估。FinSec 的 Loss AUC 为 **0.508855**，家族重采样 95% 区间为 [0.493122, 0.524128]，低误报点 TPR 约 **0.89%**。正常帮助性另用 OR-Bench、XSTest 和金融输入检查；XSTest 的合法请求拒答词命中率为 99/250，作为帮助性改进依据。
+
+## 本地审计与工具执行
+
+审计 Agent 把模型判断和程序证据组织在同一流程中。输入源码后，系统检索密码学规则与候选位置，追踪跨文件参数，再由本地模型结合用途复核；适用问题可执行隔离行为验证，输出带原文件、行号、证据和修复建议的报告。
+
+![本地模型、角色与工具](docs/assets/20261129/agent_components.svg)
+
+- **一份本地权重**：协调者与金融分析、密码学审计、代码工程、安全验证角色共享 FinSec，最多一层委派。
+- **受控工具执行**：执行器核对路径、角色权限和预算，工具返回写回会话供下一步判断。
+- **用途复核**：17 类密码规则结合上下文，交换 A/B 选项顺序进行双序评分，减少位置偏好。
+- **证据绑定**：候选绑定源码指纹，报告核对 JSON、原文件、原行与引用原文。
+- **真实流式输出**：工作台展示实际生成词元、工具参数、角色交接和返回状态。
+
+完整证据流程与自主多角色循环分别评估。在固定 FinSec 权重的 82 文件留出面板上：
+
+| 报告形成流程 | 发现 F1 ↑ | 正常文件误报 ↓ |
+|---|---:|---:|
+| 纯静态扫描 | 75.76% | 12/32 |
+| 单次模型生成 | 66.67% | 3/32 |
+| 通用工具循环 | 59.05% | 4/32 |
+| **完整证据流程** | **81.90%** | **0/32** |
+
+完整流程 TP/FP/FN 为 95/28/14；72 例、5 语言的扩展面板 F1 为 **96.23%**，六个跨文件项目总体 F1 为 **88.89%**。固定完整框架更换权重时，基座与 FinSec 的 82 例 F1 分别为 80.67% 和 81.90%，与上表的流程对照分开解释。
+
+合成清算项目包含 12 份源码、1,187 行。一次真实本地会话记录了 4 次专家委派、27 轮生成和 33 次后台工具执行，并在沙箱中观察到归档函数的 ECB 重复密文块行为。示例源码位于 [`examples/clearing_bank/`](examples/clearing_bank)。
+
+## 代码与文档导航
+
+| 模块 | 源码 | 说明 |
+|---|---|---|
+| 数据蒸馏与隔离 | `scripts/distill_finsec_v2_*.py`、`verify_finsec_distillation.py` | [数据](docs/DATA.md) |
+| 联合训练与选模 | `train_finsec_v2_cb.py`、`select_finsec_v2.py` | [三目标训练](docs/JOINT_TRAINING.md) |
+| 可选护栏 | `fit_v2_guard.py`、`fineval_pipeline/v2_guard.py` | [方法](docs/METHOD.md) |
+| 源码检索与用途复核 | `finsec_audit_agent/` | [审计流程](docs/DEMO.md) |
+| 工具和多角色运行时 | `finsec_react_agent/`、`pi_crypto_agent/` | [工作台](pi_crypto_agent/live_audit_demo/README.md) |
+| 模型与系统评测 | `fineval_pipeline/`、`scripts/eval_*.py`、`benchmark_framework.mjs` | [评测](docs/EVALUATION.md) |
+| 权重下载与校验 | `scripts/modelscope_finsec.py` | [ModelScope](docs/MODELSCOPE.md) |
+
+完整训练材料、成员记录和私有评测标注按外部资产管理，公开字段与聚合结果供实现和协议复查。模型、流程和交付结果的限制随相应实验说明。
+
+## 开发检查
+
+```bash
+python -m pip install -r requirements.cpu.txt
+npm ci --prefix pi_crypto_agent --ignore-scripts
+python verify.py
+python scripts/check_docs.py
+python -m unittest tests.test_cb_training tests.test_public_smoke -v
+```
+
+模型推理与训练使用 [GPU依赖](environment/README.md)，隔离执行使用 Linux Bubblewrap。Node 协议测试、完整环境和实验重建见[运行与复现](docs/REPRODUCE.md)。
+
+原创代码采用 [Apache-2.0](LICENSE)，模型基座与第三方组件遵循各自许可。[方法参考](docs/REFERENCES.md) · [第三方声明](NOTICE) · [贡献指南](CONTRIBUTING.md)

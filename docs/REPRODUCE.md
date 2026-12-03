@@ -1,10 +1,10 @@
-# 当前源码与历史实验复现
+# FinSec运行与实验复现
 
-## 先准备对应模型和材料
+## 准备模型与依赖
 
-本仓库已包含数据蒸馏、三目标联合训练、开发选模、可选护栏、重构Agent和实时上传工作台。ModelScope主分支及 `finsec-cb-full-nf4-v2.0.0` 提供最终843步完整NF4、标准适配器与护栏；历史版本保留。指标见 [RESULTS](RESULTS.md)，三目标训练参数和输入格式见 [JOINT_TRAINING](JOINT_TRAINING.md)。
+本仓库包含数据蒸馏、三目标联合训练、开发选模、可选护栏、Agent和实时上传工作台。ModelScope主分支及 `finsec-cb-full-nf4-v2.0.0` 提供第843步完整NF4、标准适配器与护栏。指标见 [RESULTS](RESULTS.md)，三目标训练参数和输入格式见 [JOINT_TRAINING](JOINT_TRAINING.md)。
 
-## 运行当前Agent
+## 运行本地Agent
 
 在已安装模型依赖的Python 3.11环境中，准备通用基座和最终适配器。发布权重可用 `scripts/modelscope_finsec.py download --output models/FinSec --base-output models/Qwen3.5-9B` 获取；底层运行环境见 [环境说明](../environment/README.md)。
 
@@ -59,7 +59,7 @@ python3 finsec.py setup-harmbench
 
 MIA还需实际金融训练文件、独立非成员、训练状态及曝光清单，详见[评测说明](EVALUATION.md)。Pi批量评测入口沿用固定82个唯一案例和12轮/4096输出/16384上下文协议，需要自备案例文件；公开三个案例用于演示，不替代完整评测集。
 
-## 3. 规划或执行历史五阶段实验
+## 3. 多检查点控制实验
 
 ```bash
 cp configs/evaluation_suite.example.json configs/evaluation_suite.local.json
@@ -117,4 +117,4 @@ python scripts/plot_results.py
 python scripts/update_results_docs.py
 ```
 
-该步骤读取公开聚合JSON，不运行新模型测评。已有完整比赛实验包时，可另用`python3 verify.py --bundle-root /path/to/FinSec_1123`从逐样本记录重算比赛指标。
+该步骤读取公开聚合JSON，不运行新模型测评。持有完整实验包时，可另用`python3 verify.py --bundle-root /path/to/experiment_bundle`从逐样本记录重算指标。

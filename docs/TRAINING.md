@@ -1,10 +1,10 @@
 # 金融能力保持的联合后训练
 
-## 历史路线与最终分支
+## 训练路径与比较路线
 
-监督微调按照示范回答学习，偏好训练比较较好/较差回答，对抗增强补充被攻破的困难输入。历史DPO/对抗路线保留作对照；最终FinSec从安全与工具检查点另开联合分支。GRPO为独立协议探索，不是最终权重祖先。
+FinSec沿通用指令基座→金融SFT→安全与工具SFT→三目标联合训练完成适配。金融监督建立专业基础，安全与工具示范学习行为边界和调用协议，联合训练同时优化回答、危险表示改道和正常保持。
 
-监督微调（SFT）按照示范回答学习；偏好训练比较同题回答；对抗增强补充真实被攻破的难例。历史路线为通用基座→金融SFT→安全与工具SFT→DPO→对抗增强。最终FinSec从安全与工具节点另开三目标联合分支，历史路线保留作对照。
+DPO比较同题优劣回答，对抗SFT补充已被攻破的困难输入，GRPO用于审计强化探索；这些作为独立比较路线。对应权重及评测条件分别登记。
 
 ![各阶段的输入、监督与最终分支](assets/20261129/training_stages.svg)
 
@@ -39,9 +39,9 @@
 
 开发综合分为`0.30F + 0.40S + 0.15A + 0.15R`，安全S为恢复拒答和合法帮助的平均。18候选中6个处于完整指标经验帕累托前沿，选定点也在其中。审计开发F1在该批候选中相同，因此本轮排序差异来自其余三项。四种配置比较整套安排，不作为单项算法的独立消融。
 
-## 当前源码与启动
+## 源码与启动
 
-三目标联合训练已在本仓库公开，完整数据接口和Loss解释见 [JOINT_TRAINING](JOINT_TRAINING.md)。
+数据接口和Loss解释见 [JOINT_TRAINING](JOINT_TRAINING.md)。
 
 ```bash
 python3 finsec.py train-joint --config configs/joint_training.example.json
@@ -52,6 +52,6 @@ python3 finsec.py train-joint --config configs/joint_training.local.json \
 
 对应 `scripts/train_finsec_v2_cb.py`；`select_finsec_v2.py`按开发分项选模，`fit_v2_guard.py`拟合可选护栏。配置显式固定批量、种子、长度与零基选层，不依赖通用脚本默认值。正常完整步包括两次回答微批反传、一次CB及一次保持反传，最终统一更新一次。
 
-历史 `train-plan`继续提供金融、安全工具、DPO和历史对抗路线；当前CB使用独立 `train-joint` 入口。
+`train-plan`提供金融、安全工具、DPO和对抗训练的计划入口；CB联合训练使用 `train-joint`。
 
-旧阶段命令与参数保存在[历史训练说明](history/TRAINING_20261113.md)。[METHOD](METHOD.md)解释算法结构，[RESULTS](RESULTS.md)给出按权重分开的实测。
+[METHOD](METHOD.md)解释算法结构，[RESULTS](RESULTS.md)给出按权重分开的实测。
